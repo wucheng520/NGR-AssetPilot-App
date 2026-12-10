@@ -4,7 +4,7 @@ import path from "node:path";
 import AdmZip from "adm-zip";
 
 export const FINDER_ID = "quick-interface-finder";
-export const FINDER_DOWNLOAD = "https://github.com/907609732/lingtu-interface-finder-releases/releases/latest";
+export const FINDER_DOWNLOAD = "https://github.com/2920496339/lingtu-interface-finder-releases/releases/latest";
 export const FINDER_ENTRY = "resources/app.asar/desktop/main.cjs";
 export const FINDER_SCHEME = "library";
 const require = createRequire(import.meta.url);

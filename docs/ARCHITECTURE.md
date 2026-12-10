@@ -81,7 +81,7 @@ flowchart TB
 
 TAPD 使用 `sql.js` 保存报表，使用 `exceljs` 导出 Excel，使用 `playwright-core` 驱动已安装的 Google Chrome。它与本地搜图的 `node:sqlite` 数据库是两个独立模块。TAPD 的 TypeScript / React 由 esbuild 编译；日常源码启动会先准备这些产物，不需要生成安装包。
 
-此前文档列出的其他素材管理器和界面组件属于设计参考或候选方案，不代表当前安装包已包含其代码。实际分发依赖以 [v3.0.24 package.json](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/package.json)、锁文件、[第三方声明](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/THIRD-PARTY-NOTICES.md)及该 Release 的 SBOM 为准；后续实际引入组件时再核对相应版本及文件许可证。
+此前文档列出的其他素材管理器和界面组件属于设计参考或候选方案，不代表当前安装包已包含其代码。实际分发依赖以 [v3.0.24 package.json](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/package.json)、锁文件、[第三方声明](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/THIRD-PARTY-NOTICES.md)及该 Release 的 SBOM 为准；后续实际引入组件时再核对相应版本及文件许可证。
 
 ## 关键业务数据流
 
@@ -269,9 +269,9 @@ Finder 的 `sharedInference` 由宿主的本地搜图索引进程和查询进程
 
 以下链接固定到本文所述版本，适合在 `main` 只更新文档时核查：
 
-- [版本与依赖](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/package.json)、[启动与服务组装](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/main/bootstrap.mjs)。
-- [本地搜图控制层](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/local-image-search/controller.mjs)、[存储层](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/local-image-search/storage.mjs)。
-- [诊断服务](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/network-diagnostics-service.mjs)、[更新控制器](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/updater-controller.mjs)。
-- [TAPD 窗口与资料根](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/tapd-report-window.mjs)、[Chrome 采集器](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/main/collector.ts)、[报表计算](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/shared/report.ts)。
-- [扩展宿主](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/interface-finder-extension.mjs)、[扩展文件校验](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/finder-extension-files.mjs)、[分发与验收登记](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/build/extensions.json)。
-- [安装器配置](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/build/electron-builder.config.cjs)、[发布策略](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/build/release-policy.cjs)、[发布工作流](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/.github/workflows/desktop-release.yml)、[正式发布说明](https://github.com/907609732/NGR-AssetPilot-App/releases/tag/v3.0.24)。
+- [版本与依赖](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/package.json)、[启动与服务组装](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/main/bootstrap.mjs)。
+- [本地搜图控制层](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/local-image-search/controller.mjs)、[存储层](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/local-image-search/storage.mjs)。
+- [诊断服务](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/network-diagnostics-service.mjs)、[更新控制器](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/updater-controller.mjs)。
+- [TAPD 窗口与资料根](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/tapd-report-window.mjs)、[Chrome 采集器](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/main/collector.ts)、[报表计算](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/shared/report.ts)。
+- [扩展宿主](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/interface-finder-extension.mjs)、[扩展文件校验](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/desktop/services/finder-extension-files.mjs)、[分发与验收登记](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/build/extensions.json)。
+- [安装器配置](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/build/electron-builder.config.cjs)、[发布策略](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/build/release-policy.cjs)、[发布工作流](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/.github/workflows/desktop-release.yml)、[正式发布说明](https://github.com/2920496339/NGR-AssetPilot-App/releases/tag/v3.0.24)。

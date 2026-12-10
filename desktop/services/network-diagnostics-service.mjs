@@ -45,7 +45,7 @@ const BUILTIN_TARGETS = Object.freeze([
   { id: "tencent-cos", name: "腾讯云 COS", category: "腾讯云", url: "https://service.cos.myqcloud.com/", method: "HEAD", expectedContent: "xml" },
   { id: "tencent-cdn", name: "腾讯云 CDN API", category: "腾讯云", url: "https://cdn.tencentcloudapi.com/", method: "HEAD", expectedContent: "json" },
   { id: "github-api", name: "GitHub API", category: "软件依赖", url: "https://api.github.com/", method: "HEAD", expectedContent: "json" },
-  { id: "github-releases", name: "GitHub Releases", category: "软件依赖", url: "https://github.com/907609732/NGR-AssetPilot-App/releases", method: "HEAD" },
+  { id: "github-releases", name: "GitHub Releases", category: "软件依赖", url: "https://github.com/2920496339/NGR-AssetPilot-App/releases", method: "HEAD" },
   { id: "huggingface", name: "Hugging Face", category: "软件依赖", url: "https://huggingface.co/", method: "HEAD" },
   { id: "huggingface-model", name: "Hugging Face 模型仓库", category: "软件依赖", url: "https://huggingface.co/Xenova/clip-vit-base-patch32", method: "HEAD" },
   { id: "deepseek", name: "DeepSeek API", category: "AI 服务", url: "https://api.deepseek.com/models", method: "GET", expectedContent: "json" },

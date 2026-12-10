@@ -1,3 +1,4 @@
+import { prepareOfflineRuntime } from "./prepare-offline-runtime.mjs";
 import childProcess from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -70,6 +71,7 @@ try {
     return null;
   });
   if (!releasePolicy.offlineTranslationOnly) prepareManagedProviderConfig({ required: edition === "prod" });
+  await prepareOfflineRuntime();
   safelyResetOutput(artifactDirectory);
   if (extensionReport) {
     for (const name of ["extension-report.json", "extension-release-notes.md"]) fs.copyFileSync(path.join(extensionReportDirectory, name), path.join(artifactDirectory, name));

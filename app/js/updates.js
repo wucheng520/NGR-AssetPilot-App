@@ -3,7 +3,7 @@
   "use strict";
 
   const WEBSITE_URL = "https://ngr.lttlt.top/";
-  const HISTORY_URL = "https://github.com/907609732/NGR-AssetPilot-App/releases";
+  const HISTORY_URL = "https://github.com/2920496339/NGR-AssetPilot-App/releases";
   const FEEDBACK_FORM_URL = "https://doc.weixin.qq.com/forms/ACwAeQeSAD0AawAWwZXAN0CNcmlvfsE1f?page=1";
   const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
   let updateState = null;

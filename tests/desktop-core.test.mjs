@@ -179,7 +179,7 @@ test("window settings and navigation helpers enforce the renderer boundary", () 
   assert.equal(isAllowedExternalUrl("https://www.bilibili.com/video/a-different-video/"), false);
   assert.equal(isAllowedExternalUrl("https://www.bilibili.com/video/BV1jxHK6KEs4/?redirect=other"), false);
   assert.equal(isAllowedExternalUrl("http://www.bilibili.com/video/BV1jxHK6KEs4/"), false);
-  assert.equal(isAllowedExternalUrl("https://github.com/907609732/NGR-AssetPilot-App/releases"), true);
+  assert.equal(isAllowedExternalUrl("https://github.com/2920496339/NGR-AssetPilot-App/releases"), true);
   assert.equal(isAllowedExternalUrl("https://registry.npmjs.org/onnxruntime-node/-/onnxruntime-node-1.30.0.tgz"), true);
   assert.equal(isAllowedExternalUrl("https://registry.npmjs.org/onnxruntime-node/-/onnxruntime-node-1.29.0.tgz"), false);
   assert.equal(isAllowedExternalUrl("https://doc.weixin.qq.com/forms/ACwAeQeSAD0AawAWwZXAN0CNcmlvfsE1f?page=1"), true);
@@ -1206,7 +1206,7 @@ test("updater is disabled for non-installer builds and auto installs silently af
     currentVersion: "3.0.1",
     installLaunchDelayMs: 0,
     channel: "latest",
-    feed: { provider: "github", owner: "907609732", repo: "NGR-AssetPilot-App" },
+    feed: { provider: "github", owner: "2920496339", repo: "NGR-AssetPilot-App" },
   });
   const states = [];
   const unsubscribe = updater.subscribe((state) => states.push(state));
@@ -1220,7 +1220,7 @@ test("updater is disabled for non-installer builds and auto installs silently af
   assert.equal(fake.channel, "latest");
   assert.deepEqual(fake.feed, {
     provider: "github",
-    owner: "907609732",
+    owner: "2920496339",
     repo: "NGR-AssetPilot-App",
     channel: "latest",
   });

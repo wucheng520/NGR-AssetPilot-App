@@ -4,7 +4,7 @@
 
 ## 下载与安装
 
-1. 打开 [最新正式版 Release](https://github.com/907609732/NGR-AssetPilot-App/releases/latest)。
+1. 打开 [最新正式版 Release](https://github.com/2920496339/NGR-AssetPilot-App/releases/latest)。
 2. 在 **Assets** 下载 `NGR-AssetPilot-<版本号>-Setup-x64.exe`。
 3. 运行安装器，按向导选择安装位置，完成后从桌面或开始菜单打开 **NGR AssetPilot**。
 4. 在设置的“数据与关于”中查看版本；正式版不显示 `DEV 开发版` 或 `TEST 测试版` 徽标。
@@ -73,7 +73,7 @@ TAPD 报表与专用 Chrome 登录资料使用 `%APPDATA%\TAPD月报工具`，�
 开发环境要求 **Windows、Git、Node.js `>=22.13.0` 和 npm**；对应发布工作流使用 Node.js 24。开发主干使用 `main`，复现公开安装器时检出相应发布标签：
 
 ```powershell
-git clone https://github.com/907609732/NGR-AssetPilot-App.git
+git clone https://github.com/2920496339/NGR-AssetPilot-App.git
 cd NGR-AssetPilot-App
 git switch -c work/desktop
 npm.cmd ci
@@ -123,8 +123,8 @@ npm.cmd run test:local-image-search:index -- --source "E:\path\to\library" --mod
 
 ## 对应版本参考
 
-- [v3.0.25 源码与开发说明](https://github.com/907609732/NGR-AssetPilot-App/tree/v3.0.25)
-- [v3.0.25 package.json](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.25/package.json)
-- [v3.0.25 Release 与实际附件](https://github.com/907609732/NGR-AssetPilot-App/releases/tag/v3.0.25)
-- [v3.0.25 更新实现](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/updater-controller.mjs)
-- [v3.0.25 TAPD 数据目录](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/tapd-report-window.mjs)
+- [v3.0.25 源码与开发说明](https://github.com/2920496339/NGR-AssetPilot-App/tree/v3.0.25)
+- [v3.0.25 package.json](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.25/package.json)
+- [v3.0.25 Release 与实际附件](https://github.com/2920496339/NGR-AssetPilot-App/releases/tag/v3.0.25)
+- [v3.0.25 更新实现](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/updater-controller.mjs)
+- [v3.0.25 TAPD 数据目录](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/tapd-report-window.mjs)

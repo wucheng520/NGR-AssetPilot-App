@@ -69,7 +69,7 @@ test("离线时可取消或确认删除模型，已安装列表和提示随结�
     assert.equal(await window.locator("#localSearchImportModel").isEnabled(), true);
     const offlineGuide = window.locator("#localSearchOfflineModelHint");
     assert.equal(await offlineGuide.getAttribute("open"), "");
-    assert.match(await offlineGuide.getByRole("link").getAttribute("href"), /onnxruntime-node-1\.30\.0\.tgz$/);
+    assert.match(await offlineGuide.innerText(), /安装包已包含推理组件/);
   } finally {
     await electronApp.close();
   }
@@ -199,7 +199,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
     await window.locator("#figmaVariantsEntry").click();
     assert.equal(await window.locator("#moreFeaturesPopover").isVisible(), false);
     assert.equal(await window.locator("#figmaVariantsDialog").isVisible(), true);
-    assert.equal(await window.locator("#figmaVariantsDownload").getAttribute("href"), "https://github.com/907609732/NGR-Figma-UI-Forge/releases/latest");
+    assert.equal(await window.locator("#figmaVariantsDownload").getAttribute("href"), "https://github.com/2920496339/NGR-Figma-UI-Forge/releases/latest");
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "figma-variants-dialog.png"), fullPage: true });
     await window.keyboard.press("Escape");
     assert.equal(await window.locator("#figmaVariantsDialog").isVisible(), false);

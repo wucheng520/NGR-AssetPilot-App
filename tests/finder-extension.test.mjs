@@ -244,7 +244,7 @@ test("已安装包中的目录联接不进入校验或执行", async (t) => {
 
 test("版本检查保留已验证记录，离线不声称公开发布成功", async (t) => {
   const f = await fixture(t); const manifestPath = path.join(f.root, "extensions.json");
-  await fs.writeFile(manifestPath, JSON.stringify({ extensions: [{ id: "quick-interface-finder", name: "快速找界面", repository: "907609732/lingtu-interface-finder-releases", verifiedVersion: "0.5.6", downloadUrl: "https://github.com/907609732/lingtu-interface-finder-releases/releases/latest" }] }));
+  await fs.writeFile(manifestPath, JSON.stringify({ extensions: [{ id: "quick-interface-finder", name: "快速找界面", repository: "2920496339/lingtu-interface-finder-releases", verifiedVersion: "0.5.6", downloadUrl: "https://github.com/2920496339/lingtu-interface-finder-releases/releases/latest" }] }));
   const report = await checkExtensions({ manifestPath, fetchImpl: async () => { throw Error("offline"); } });
   assert.equal(report.extensions[0].checkState, "unchecked"); assert.equal(report.extensions[0].verifiedVersion, "0.5.6"); assert.match(extensionReleaseNotes(report), /未检查/);
 });
@@ -320,7 +320,7 @@ test("空闲状态只读安装元信息，不遍历载荷；打开前仍完整�
 
 
 test("未公开的扩展仅链接项目页，不能把旧独立版标成扩展下载", () => {
-  const report = { extensions: [{ name: "快速找界面", verifiedVersion: "0.7.0", publishedVersion: "0.5.7", checkState: "checked", message: "版本不同", publicDownloadAvailable: false, downloadUrl: "https://github.com/907609732/lingtu-interface-finder-releases/releases/latest" }] };
+  const report = { extensions: [{ name: "快速找界面", verifiedVersion: "0.7.0", publishedVersion: "0.5.7", checkState: "checked", message: "版本不同", publicDownloadAvailable: false, downloadUrl: "https://github.com/2920496339/lingtu-interface-finder-releases/releases/latest" }] };
   const notes = extensionReleaseNotes(report);
   assert.match(notes, /尚未公开下载/);
   assert.match(notes, /旧独立版不能导入/);
