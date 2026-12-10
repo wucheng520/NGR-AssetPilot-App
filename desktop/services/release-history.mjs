@@ -1,7 +1,7 @@
 import { DesktopError } from "../shared/core.mjs";
 import snapshot from "./release-history-snapshot.json" with { type: "json" };
 
-const API = "https://api.github.com/repos/907609732/NGR-AssetPilot-App/releases";
+const API = "https://api.github.com/repos/2920496339/NGR-AssetPilot-App/releases";
 export class ReleaseHistory {
   constructor({ fetchImpl = fetch, initialHistory = snapshot } = {}) {
     this.fetch = fetchImpl; this.cached = initialHistory ? { ...initialHistory, stale: true } : null;

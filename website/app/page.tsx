@@ -3,7 +3,7 @@ import { MotionController } from "./motion";
 
 export const dynamic = "force-dynamic";
 
-const githubUrl = "https://github.com/907609732/NGR-AssetPilot-App";
+const githubUrl = "https://github.com/2920496339/NGR-AssetPilot-App";
 const latestReleaseUrl = githubUrl + "/releases/latest";
 const tutorialUrl = githubUrl + "/blob/main/docs/NGRAI辅助UI切图命名工具-使用教程脚本与图文教程.md";
 const securityUrl = githubUrl + "/blob/main/docs/安全性说明.md";
@@ -397,7 +397,7 @@ export default async function Home() {
         <div className="footer-links">
           <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
           <a href={tutorialUrl} target="_blank" rel="noreferrer">使用教程</a>
-          <a href="mailto:907609732@qq.com">联系作者</a>
+          <a href="mailto:2920496339@qq.com">联系作者</a>
         </div>
         <span>© 2026 by 五成（月财）</span>
       </footer>

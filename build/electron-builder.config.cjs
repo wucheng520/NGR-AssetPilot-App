@@ -38,7 +38,7 @@ const { appId, productName, packageName, main, artifactBase, installerGuid } = e
 const publish = edition === "prod"
   ? [{
       provider: "github",
-      owner: "907609732",
+      owner: "2920496339",
       repo: "NGR-AssetPilot-App",
       channel: "latest",
       releaseType: "release",
