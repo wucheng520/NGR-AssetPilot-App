@@ -162,10 +162,10 @@ async function verifyTarget(target) {
     assert.equal(state.credentials.available, true);
     assert.equal(state.credentials.configured, false);
     assert.equal(typeof state.model.ready, "boolean");
-    assert.equal(state.offlineTranslationStatus.ready, false, "隔离的基础包不应预装离线翻译推理组件");
+    assert.equal(state.offlineTranslationStatus.ready, false, "新安装只缺少翻译模型");
     await assert.rejects(
       window.evaluate(() => window.ngrDesktop.offlineTranslation.translate({ text: "下载按钮", from: "zh", to: "en" })),
-      /onnxruntime-node-1\.30\.0\.tgz/,
+      /请先安装离线翻译模型/,
     );
     assert.deepEqual(state.apiSettingsPlacement, {
       aiInApi: true,
@@ -185,7 +185,7 @@ async function verifyTarget(target) {
       const resourcesPath = path.join(projectRoot, ".local/artifacts", "prod", "win-unpacked", "resources");
       const appUpdate = fs.readFileSync(path.join(resourcesPath, "app-update.yml"), "utf8");
       assert.match(appUpdate, /^provider:\s*github$/m);
-      assert.match(appUpdate, /^owner:\s*['\"]?907609732['\"]?$/m);
+      assert.match(appUpdate, /^owner:\s*['\"]?2920496339['\"]?$/m);
       assert.match(appUpdate, /^repo:\s*NGR-AssetPilot-App$/m);
       assert.match(appUpdate, /^channel:\s*latest$/m);
 

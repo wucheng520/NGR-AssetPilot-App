@@ -10,7 +10,7 @@ import {
   RELEASE_TIMEOUT_MS,
 } from "../lib/desktop-release.mjs";
 
-const repositoryUrl = "https://github.com/907609732/NGR-AssetPilot-App";
+const repositoryUrl = "https://github.com/2920496339/NGR-AssetPilot-App";
 
 function releaseFixture(version = "3.0.25") {
   const tag = `v${version}`;
@@ -61,14 +61,14 @@ test("rejects untrusted, incomplete or non-production release metadata", async (
     ["prerelease", (r) => { r.prerelease = true; }],
     ["prerelease disguised as stable", (r) => { r.tag_name = "v3.0.25-rc.1"; }],
     ["invalid semantic version", (r) => { r.tag_name = "v03.0.25"; }],
-    ["wrong release repository", (r) => { r.html_url = r.html_url.replace("907609732", "someone-else"); }],
+    ["wrong release repository", (r) => { r.html_url = r.html_url.replace("2920496339", "someone-else"); }],
     ["mismatched release tag", (r) => { r.html_url = r.html_url.replace("v3.0.25", "v3.0.24"); }],
     ["foreign asset host", (r) => { r.assets[0].browser_download_url = r.assets[0].browser_download_url.replace("github.com", "github.com.example.org"); }],
-    ["wrong asset repository", (r) => { r.assets[0].browser_download_url = r.assets[0].browser_download_url.replace("907609732", "someone-else"); }],
+    ["wrong asset repository", (r) => { r.assets[0].browser_download_url = r.assets[0].browser_download_url.replace("2920496339", "someone-else"); }],
     ["asset from another version", (r) => { r.assets[0].browser_download_url = r.assets[0].browser_download_url.replace("v3.0.25", "v3.0.24"); }],
     ["portable file instead of installer", (r) => { r.assets[0].name = "NGR-AssetPilot-3.0.25-portable-x64.exe"; }],
     ["missing checksum asset", (r) => { r.assets.pop(); }],
-    ["checksum from another repository", (r) => { r.assets[1].browser_download_url = r.assets[1].browser_download_url.replace("907609732", "someone-else"); }],
+    ["checksum from another repository", (r) => { r.assets[1].browser_download_url = r.assets[1].browser_download_url.replace("2920496339", "someone-else"); }],
     ["missing installer digest", (r) => { r.assets[0].digest = null; }],
     ["malformed installer digest", (r) => { r.assets[0].digest = "sha256:not-a-hash"; }],
     ["incomplete upload", (r) => { r.assets[0].state = "new"; }],

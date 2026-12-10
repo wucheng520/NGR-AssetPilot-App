@@ -4,9 +4,9 @@
 
 **当前主干源码：v3.0.29**。公开安装包以 Release 页面为准。
 
-[下载最新 Windows 正式版](https://github.com/907609732/NGR-AssetPilot-App/releases/latest) · [完整使用教程](docs/NGRAI辅助UI切图命名工具-使用教程脚本与图文教程.md) · [主干更新说明](docs/releases/v3.0.29.md)
+[下载最新 Windows 正式版](https://github.com/2920496339/NGR-AssetPilot-App/releases/latest) · [完整使用教程](docs/NGRAI辅助UI切图命名工具-使用教程脚本与图文教程.md) · [主干更新说明](docs/releases/v3.0.29.md)
 
-作者：五成（月财） · 合作与反馈：907609732@qq.com · [官网](https://ngr.lttlt.top) · [问题反馈](https://github.com/907609732/NGR-AssetPilot-App/issues)
+作者：五成（月财） · 合作与反馈：2920496339@qq.com · [官网](https://ngr.lttlt.top) · [问题反馈](https://github.com/2920496339/NGR-AssetPilot-App/issues)
 
 ## 下载与安装
 
