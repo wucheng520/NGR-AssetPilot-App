@@ -28,4 +28,4 @@ Windows 桌面版通过 Electron `safeStorage` / Windows DPAPI 加密保存用�
 
 若真实凭据曾被提交或分发，需要在对应服务商撤销并轮换；仅删除当前文件不能移除历史副本。
 
-开发最新版请使用 [v3.0.24 对应源码](https://github.com/907609732/NGR-AssetPilot-App/tree/v3.0.24)；默认分支的旧兼容文件不代表最新版安装流程。完整说明见[桌面版文档](../../README-DESKTOP.md)和[数据与安全说明](../../docs/安全性说明.md)。凭据与迁移行为可核对 [v3.0.24 迁移实现](https://github.com/907609732/NGR-AssetPilot-App/blob/v3.0.24/app/js/workspace-migration.js)。
+开发最新版请使用 [v3.0.24 对应源码](https://github.com/2920496339/NGR-AssetPilot-App/tree/v3.0.24)；默认分支的旧兼容文件不代表最新版安装流程。完整说明见[桌面版文档](../../README-DESKTOP.md)和[数据与安全说明](../../docs/安全性说明.md)。凭据与迁移行为可核对 [v3.0.24 迁移实现](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/app/js/workspace-migration.js)。

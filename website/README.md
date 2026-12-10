@@ -2,9 +2,9 @@
 
 官网：<https://ngr.lttlt.top/>
 
-应用仓库：<https://github.com/907609732/NGR-AssetPilot-App>
+应用仓库：<https://github.com/2920496339/NGR-AssetPilot-App>
 
-正式下载：<https://github.com/907609732/NGR-AssetPilot-App/releases/latest>
+正式下载：<https://github.com/2920496339/NGR-AssetPilot-App/releases/latest>
 
 本目录是 Windows 桌面应用的产品介绍与下载网站，使用 Vinext、React 和 Cloudflare Worker。它不是应用本体，也不在浏览器中处理用户的资源文件。
 
@@ -28,7 +28,7 @@ npm test
 `lib/desktop-release.mjs` 在服务端读取官方仓库的公开 GitHub Releases API：
 
 ```text
-https://api.github.com/repos/907609732/NGR-AssetPilot-App/releases/latest
+https://api.github.com/repos/2920496339/NGR-AssetPilot-App/releases/latest
 ```
 
 只有正式发布且非预发布的 `vMAJOR.MINOR.PATCH` 版本可以成为下载入口。安装器须为同版本的 `NGR-AssetPilot-MAJOR.MINOR.PATCH-Setup-x64.exe`，同时核对官方仓库地址、已上传状态、文件大小、GitHub 提供的 SHA-256 摘要与校验文件附件。
