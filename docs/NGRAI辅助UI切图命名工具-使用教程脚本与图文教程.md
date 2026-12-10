@@ -6,7 +6,7 @@
 
 用途：日常使用、团队培训、录屏讲解。
 
-本教程按 [v3.0.24 发布页](https://github.com/2920496339/NGR-AssetPilot-App/releases/tag/v3.0.24)和对应源码编写，保留原文件名以兼容已有链接。普通用户安装 Release 中的 Windows 安装包；截至核对日期，`main` 的程序源码仍为 v3.0.11，需要开发或修改软件时请看[桌面开发与构建说明](../README-DESKTOP.md)，选择对应版本源码。
+本教程按 [v3.0.24 发布页](https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/v3.0.24)和对应源码编写，保留原文件名以兼容已有链接。普通用户安装 Release 中的 Windows 安装包；截至核对日期，`main` 的程序源码仍为 v3.0.11，需要开发或修改软件时请看[桌面开发与构建说明](../README-DESKTOP.md)，选择对应版本源码。
 
 ## 一、下载和安装
 
@@ -19,8 +19,8 @@
 
 ### 安装步骤
 
-1. 打开[最新正式版下载页](https://github.com/2920496339/NGR-AssetPilot-App/releases/latest)，展开 **Assets**。
-2. 下载 Windows x64 Setup 安装器。本教程对应的文件为 [NGR-AssetPilot-3.0.24-Setup-x64.exe](https://github.com/2920496339/NGR-AssetPilot-App/releases/download/v3.0.24/NGR-AssetPilot-3.0.24-Setup-x64.exe)。
+1. 打开[最新正式版下载页](https://github.com/wucheng520/NGR-AssetPilot-App/releases/latest)，展开 **Assets**。
+2. 下载 Windows x64 Setup 安装器。本教程对应的文件为 [NGR-AssetPilot-3.0.24-Setup-x64.exe](https://github.com/wucheng520/NGR-AssetPilot-App/releases/download/v3.0.24/NGR-AssetPilot-3.0.24-Setup-x64.exe)。
 3. 双击安装器，按向导选择安装目录并完成安装。
 4. 从桌面或开始菜单打开 **NGR AssetPilot**，在顶部或“设置 → 数据与关于”确认版本。
 
@@ -218,7 +218,7 @@ S 等级优先采用人工调整，其次采用标题中的等级；标题没有
 
 快速找界面是独立扩展，需要另外取得兼容的官方扩展 ZIP 和对应模型。**主安装包不附带该扩展及其模型。**
 
-截至 v3.0.24 发布时，宿主记录的已验证扩展版本为 **0.7.0**，该扩展包仍为单独交付；[扩展项目发布页](https://github.com/2920496339/lingtu-interface-finder-releases/releases/latest)上的公开 0.5.7 属于旧独立版，不能拿来导入宿主。
+截至 v3.0.24 发布时，宿主记录的已验证扩展版本为 **0.7.0**，该扩展包仍为单独交付；[扩展项目发布页](https://github.com/wucheng520/lingtu-interface-finder-releases/releases/latest)上的公开 0.5.7 属于旧独立版，不能拿来导入宿主。
 
 收到兼容扩展包后：
 
@@ -254,7 +254,7 @@ v3.0.24 的首次导入和“重新检查”会完整校验文件；日常打开
 
 进入 **“设置 → 数据与关于 → 检查更新”**。发现新版本后阅读更新说明，确认当前任务已完成，再点击“下载更新”。下载完成后，软件会自动保存工作区、退出、安装并重新打开，无需再点一次安装。
 
-如果无法在线更新，可从[官方 Releases](https://github.com/2920496339/NGR-AssetPilot-App/releases)下载相应 Setup 安装器手动更新。开发版和测试版的更新方式见[开发说明](../README-DESKTOP.md)。
+如果无法在线更新，可从[官方 Releases](https://github.com/wucheng520/NGR-AssetPilot-App/releases)下载相应 Setup 安装器手动更新。开发版和测试版的更新方式见[开发说明](../README-DESKTOP.md)。
 
 | 遇到的问题 | 处理方法 |
 | --- | --- |
@@ -289,10 +289,10 @@ v3.0.24 的首次导入和“重新检查”会完整校验文件；日常打开
 
 ## 文档核对依据
 
-- [v3.0.24 发布说明](https://github.com/2920496339/NGR-AssetPilot-App/releases/tag/v3.0.24)
-- [v3.0.24 桌面界面与操作名称](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/app/index.html)
-- [v3.0.24 工作区迁移实现](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/app/js/workspace-migration.js)
-- [v3.0.24 TAPD 报表界面](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/renderer/App.tsx)
-- [v3.0.24 快速找界面扩展清单](https://github.com/2920496339/NGR-AssetPilot-App/blob/v3.0.24/build/extensions.json)
+- [v3.0.24 发布说明](https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/v3.0.24)
+- [v3.0.24 桌面界面与操作名称](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.24/app/index.html)
+- [v3.0.24 工作区迁移实现](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.24/app/js/workspace-migration.js)
+- [v3.0.24 TAPD 报表界面](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.24/integrations/tapd-report/src/renderer/App.tsx)
+- [v3.0.24 快速找界面扩展清单](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.24/build/extensions.json)
 
 更新本教程时，应同时核对正式发布包、对应 tag 的界面、扩展交付状态和数据范围，再替换版本号及下载文件名。

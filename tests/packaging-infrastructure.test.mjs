@@ -128,7 +128,7 @@ test("正式版、开发版和测试版身份、入口、数据与产物完全�
   }
   assert.deepEqual(prod.publish, [{
     provider: "github",
-    owner: "2920496339",
+    owner: "wucheng520",
     repo: "NGR-AssetPilot-App",
     channel: "latest",
     releaseType: "release",

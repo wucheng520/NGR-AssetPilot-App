@@ -1,4 +1,4 @@
-const REPOSITORY = "2920496339/NGR-AssetPilot-App";
+const REPOSITORY = "wucheng520/NGR-AssetPilot-App";
 const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;

@@ -4,8 +4,8 @@
     {
       "id": "quick-interface-finder",
       "name": "快速找界面",
-      "repository": "2920496339/lingtu-interface-finder-releases",
-      "downloadUrl": "https://github.com/2920496339/lingtu-interface-finder-releases/releases/latest",
+      "repository": "wucheng520/lingtu-interface-finder-releases",
+      "downloadUrl": "https://github.com/wucheng520/lingtu-interface-finder-releases/releases/latest",
       "verifiedVersion": "0.7.0",
       "integration": "hosted",
       "hostApi": 1,
