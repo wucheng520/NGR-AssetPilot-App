@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const repository = "https://github.com/2920496339/NGR-AssetPilot-App";
+const repository = "https://github.com/wucheng520/NGR-AssetPilot-App";
 // A newer fixture proves that the page follows release metadata, not a pinned CTA.
 const tag = "v3.0.25";
 const filename = "NGR-AssetPilot-3.0.25-Setup-x64.exe";
@@ -23,7 +23,7 @@ test("renders desktop guidance with verified current installer links", async () 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
-    assert.equal(url, "https://api.github.com/repos/2920496339/NGR-AssetPilot-App/releases/latest");
+    assert.equal(url, "https://api.github.com/repos/wucheng520/NGR-AssetPilot-App/releases/latest");
     return Response.json(release);
   };
 

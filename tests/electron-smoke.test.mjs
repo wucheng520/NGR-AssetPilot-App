@@ -199,7 +199,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
     await window.locator("#figmaVariantsEntry").click();
     assert.equal(await window.locator("#moreFeaturesPopover").isVisible(), false);
     assert.equal(await window.locator("#figmaVariantsDialog").isVisible(), true);
-    assert.equal(await window.locator("#figmaVariantsDownload").getAttribute("href"), "https://github.com/2920496339/NGR-Figma-UI-Forge/releases/latest");
+    assert.equal(await window.locator("#figmaVariantsDownload").getAttribute("href"), "https://github.com/wucheng520/NGR-Figma-UI-Forge/releases/latest");
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "figma-variants-dialog.png"), fullPage: true });
     await window.keyboard.press("Escape");
     assert.equal(await window.locator("#figmaVariantsDialog").isVisible(), false);

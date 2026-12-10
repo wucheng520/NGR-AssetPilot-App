@@ -3,7 +3,7 @@ import { MotionController } from "./motion";
 
 export const dynamic = "force-dynamic";
 
-const githubUrl = "https://github.com/2920496339/NGR-AssetPilot-App";
+const githubUrl = "https://github.com/wucheng520/NGR-AssetPilot-App";
 const latestReleaseUrl = githubUrl + "/releases/latest";
 const tutorialUrl = githubUrl + "/blob/main/docs/NGRAI辅助UI切图命名工具-使用教程脚本与图文教程.md";
 const securityUrl = githubUrl + "/blob/main/docs/安全性说明.md";

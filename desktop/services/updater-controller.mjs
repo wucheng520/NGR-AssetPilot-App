@@ -45,7 +45,7 @@ export class UpdaterController {
     channel = "latest",
     feed = null,
     websiteUrl = "https://ngr.lttlt.top/",
-    historyUrl = "https://github.com/2920496339/NGR-AssetPilot-App/releases",
+    historyUrl = "https://github.com/wucheng520/NGR-AssetPilot-App/releases",
     installLaunchDelayMs = 1_100,
     historyFetch = fetch,
   } = {}) {
