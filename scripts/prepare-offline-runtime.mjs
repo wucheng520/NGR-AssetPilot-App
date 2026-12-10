@@ -11,7 +11,7 @@ export async function prepareOfflineRuntime() {
   const hash = "35ca7990d09b4bb2464d99ce3bcb38927e4c0ec89cab0d095897020577fd7159";
   const target = path.join(stage, "finder");
   const zip = path.join(projectRoot, ".local/cache/finder-runtime-0.7.5.zip");
-  const url = "https://github.com/2920496339/lingtu-interface-finder-releases/releases/download/v0.7.5/quick-interface-finder-0.7.5-extension.zip";
+  const url = "https://github.com/wucheng520/lingtu-interface-finder-releases/releases/download/v0.7.5/quick-interface-finder-0.7.5-extension.zip";
   await fs.mkdir(path.dirname(zip), { recursive: true });
   try {
     await fs.access(zip);

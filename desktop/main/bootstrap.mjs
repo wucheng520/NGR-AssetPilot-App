@@ -222,7 +222,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     feed: isProductionEdition
       ? {
           provider: "github",
-          owner: "2920496339",
+          owner: "wucheng520",
           repo: "NGR-AssetPilot-App",
         }
       : null,

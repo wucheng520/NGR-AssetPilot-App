@@ -185,7 +185,7 @@ async function verifyTarget(target) {
       const resourcesPath = path.join(projectRoot, ".local/artifacts", "prod", "win-unpacked", "resources");
       const appUpdate = fs.readFileSync(path.join(resourcesPath, "app-update.yml"), "utf8");
       assert.match(appUpdate, /^provider:\s*github$/m);
-      assert.match(appUpdate, /^owner:\s*['\"]?2920496339['\"]?$/m);
+      assert.match(appUpdate, /^owner:\s*['\"]?wucheng520['\"]?$/m);
       assert.match(appUpdate, /^repo:\s*NGR-AssetPilot-App$/m);
       assert.match(appUpdate, /^channel:\s*latest$/m);
 

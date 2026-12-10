@@ -8,7 +8,7 @@
   const picture = (file, description, narrow = false) => `<figure class="figma-guide-figure${narrow ? " is-narrow" : ""}"><button type="button" data-guide-image="${file}" aria-label="放大图片：${description}"><img src="assets/tutorials/figma/${file}" alt="${description}" loading="lazy" /><span>点击图片放大 ↗</span></button><figcaption>${description}</figcaption></figure>`;
 
   const videoCard = (id, url, title, thumbnail) => `<a id="${id}" class="figma-guide-video" href="${url}" target="_blank" rel="noopener noreferrer" data-guide-external aria-label="观看${title}，在浏览器打开哔哩哔哩"><span class="figma-guide-video-thumb"><img src="assets/tutorials/figma/${thumbnail}" alt="" /><span class="play-circle" aria-hidden="true">▶</span></span><span class="video-copy"><span class="bili-brand"><img src="assets/tutorials/figma/icons/bilibili.svg" alt="" />哔哩哔哩视频教程</span><strong>${title}</strong><small>在浏览器观看 <span aria-hidden="true">↗</span></small></span><span class="video-arrow" aria-hidden="true">↗</span></a>`;
-  const downloadUrl = "https://github.com/2920496339/NGR-Figma-UI-Forge/releases/latest";
+  const downloadUrl = "https://github.com/wucheng520/NGR-Figma-UI-Forge/releases/latest";
 
   function mount() {
     if (mounted) return;
