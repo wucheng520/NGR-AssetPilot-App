@@ -13,25 +13,26 @@ function bindUploads() {
   });
   ["dragenter", "dragover"].forEach((eventName) => {
     els.uploadDropZone.addEventListener(eventName, (event) => {
+      if (!Array.from(event.dataTransfer.types).includes("Files")) return;
       event.preventDefault();
       els.uploadDropZone.classList.add("drag-over");
     });
   });
-  ["dragleave", "drop"].forEach((eventName) => {
-    els.uploadDropZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      if (eventName === "drop") return;
+  els.uploadDropZone.addEventListener("dragleave", (event) => {
+    if (!els.uploadDropZone.contains(event.relatedTarget)) {
       els.uploadDropZone.classList.remove("drag-over");
-    });
+    }
   });
   els.uploadDropZone.addEventListener("drop", async (event) => {
     els.uploadDropZone.classList.remove("drag-over");
+    if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+    event.preventDefault();
     try {
       const files = await collectDroppedFiles(event.dataTransfer);
       await addFiles(files);
     } catch (error) {
       console.warn("Folder drop import failed", error);
-      showToast("文件夹读取失败，请重试或点击“选择文件夹”导入");
+      showToast("文件读取失败，请重新拖入");
     }
   });
   els.referenceInput.addEventListener("change", (event) => {
@@ -110,7 +111,7 @@ function bindDetection() {
       await addDetectionFiles(files);
     } catch (error) {
       console.warn("Detection folder drop import failed", error);
-      showToast("文件夹读取失败，请重试或点击“选择文件夹”导入");
+      showToast("文件读取失败，请重新拖入");
     }
   });
   els.detectionProfileSelect.addEventListener("change", () => {

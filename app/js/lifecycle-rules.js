@@ -430,8 +430,8 @@ const guideSteps = [
   {
     view: "work",
     selector: "#uploadDropZone",
-    title: "上传切图和参考图",
-    text: "把文件夹拖进上传区域，或者补充上传单张图片；参考效果图会辅助 AI 理解界面语义。",
+    title: "导入切图",
+    text: "将图片或文件夹拖入待处理图片区。空列表也可以点击上传切图来选择图片或文件夹。",
   },
   {
     view: "work",

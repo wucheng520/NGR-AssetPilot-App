@@ -155,6 +155,7 @@ const els = {
   deleteProject: document.querySelector("#deleteProject"),
   resetRules: document.querySelector("#resetRules"),
   activeRuleText: document.querySelector("#activeRuleText"),
+  assetUploadPrompt: document.querySelector("#assetUploadPrompt"),
   uploadDropZone: document.querySelector("#uploadDropZone"),
   uploadSourceMenu: document.querySelector("#uploadSourceMenu"),
   folderInput: document.querySelector("#folderInput"),

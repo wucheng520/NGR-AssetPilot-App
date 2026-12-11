@@ -1315,16 +1315,6 @@ button:disabled {
   color: var(--danger);
 }
 
-.upload-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 8px;
-  border: 1px dashed transparent;
-  border-radius: 8px;
-}
-
 .upload-panel {
   min-height: 82px;
   padding: 12px;
@@ -1333,15 +1323,6 @@ button:disabled {
   background: var(--surface);
   align-content: center;
   cursor: pointer;
-}
-
-.upload-grid.drag-over {
-  border-color: var(--primary);
-  background: #f4fbfb;
-}
-
-.upload-grid.drag-over .upload-panel {
-  border-color: var(--primary);
 }
 
 .upload-panel:hover {
@@ -1368,9 +1349,18 @@ button:disabled {
   font-size: 12px;
 }
 
-.scheme-upload-panel select {
+.work-scheme-control {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.work-scheme-control select {
   height: 32px;
-  margin-top: 4px;
+  width: 100%;
+  max-width: 245px;
   padding: 0 9px;
   font-size: 13px;
 }
@@ -1850,7 +1840,6 @@ button:disabled {
   .rules-grid,
   .knowledge-grid,
   .ai-grid,
-  .upload-grid,
   .workspace,
   .batch-tools {
     grid-template-columns: 1fr;
@@ -2081,12 +2070,6 @@ button:disabled {
 
 .work-view .job-config label {
   min-height: 34px;
-}
-
-.work-view .upload-grid {
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 4px;
 }
 
 .work-view .upload-panel {
@@ -3575,18 +3558,33 @@ button:disabled {
   width: 100%;
 }
 
-#uploadDropZone {
-  grid-template-columns: minmax(280px, 1.25fr) minmax(220px, 1fr);
-}
-
 #workView:not(:has(#namingModeSelect option[value="ai"]:checked)) :is(.upload-panel.reference, #referencePreviewWrap) {
   display: none;
 }
 
-@media (min-width: 981px) {
-  #workView:has(#namingModeSelect option[value="ai"]:checked) #uploadDropZone {
-    grid-template-columns: minmax(280px, 1.25fr) minmax(220px, 1fr) minmax(220px, 1fr);
-  }
+.work-view .upload-panel.reference {
+  display: grid;
+  margin-bottom: 8px;
+}
+
+.work-view .asset-list {
+  display: flex;
+  flex-direction: column;
+  min-height: max(500px, calc(100vh - 330px));
+}
+
+.asset-drop-zone {
+  flex: 1;
+  min-height: 0;
+}
+
+.asset-drop-zone.drag-over {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.asset-drop-zone > [hidden] {
+  display: none;
 }
 
 .upload-combined-panel {
@@ -3594,6 +3592,7 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
+  margin: 12px;
   align-items: center;
   cursor: default;
 }
@@ -3694,26 +3693,6 @@ button:disabled {
 
 .upload-panel .menu-file-input {
   display: none;
-}
-
-@media (max-width: 980px) {
-  #uploadDropZone {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .upload-combined-panel {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 860px) {
-  #uploadDropZone {
-    grid-template-columns: 1fr;
-  }
-
-  .upload-combined-panel {
-    grid-column: 1;
-  }
 }
 
 @media (max-width: 520px) {

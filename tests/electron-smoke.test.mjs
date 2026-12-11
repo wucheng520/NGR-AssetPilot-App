@@ -424,6 +424,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
       const dropEvent = new Event("drop", { bubbles: true, cancelable: true });
       Object.defineProperty(dropEvent, "dataTransfer", {
         value: {
+          types: ["Files"],
           items: [{
             kind: "file",
             getAsFileSystemHandle: () => Promise.resolve(rootDirectory),
