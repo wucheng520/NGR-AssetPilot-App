@@ -58,6 +58,7 @@ export function registerDesktopIpc({
   credentialStore,
   providerRegistry,
   networkClient,
+  figmaSync,
   networkDiagnostics,
   offlineTranslation,
   onnxComponent,
@@ -137,6 +138,7 @@ export function registerDesktopIpc({
   handle(channels.providersImportLegacy, async (_event, payload) => providerRegistry.importLegacy(payload));
   handle(channels.networkRequest, async (event, payload) => networkClient.request(payload, event.sender.id));
   handle(channels.networkCancel, async (event, payload) => networkClient.cancel(payload, event.sender.id));
+  handle(channels.figmaSync, (_event, payload) => figmaSync.request(payload));
   handle(channels.diagnosticsListCatalog, async () => networkDiagnostics.listCatalog());
   handle(channels.diagnosticsListCustomTargets, async () => networkDiagnostics.listCustomTargets());
   handle(channels.diagnosticsUpsertCustomTarget, async (_event, payload) => networkDiagnostics.upsertCustomTarget(payload));

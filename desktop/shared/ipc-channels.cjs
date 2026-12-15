@@ -18,6 +18,7 @@ module.exports = Object.freeze({
   providersImportLegacy: "ngr:providers:import-legacy",
   networkRequest: "ngr:network:request",
   networkCancel: "ngr:network:cancel",
+  figmaSync: "ngr:figma:sync",
   diagnosticsListCatalog: "ngr:diagnostics:list-catalog",
   diagnosticsListCustomTargets: "ngr:diagnostics:list-custom-targets",
   diagnosticsUpsertCustomTarget: "ngr:diagnostics:upsert-custom-target",

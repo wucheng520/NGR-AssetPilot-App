@@ -105,6 +105,9 @@
                 <span>figma一键变体插件,用会提速10000%,把原来废脑子活变成一秒钟,节约半个小时修复脑力时间,原来填属性要几分钟,修复脑力时间要半个小时,现在只要一秒钟,解决</span>
               </div>
             </div>
+            <button class="more-feature-item" id="figmaSyncEntry" type="button" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+              <span aria-hidden="true">⇩</span><span>Figma 画板采集</span>
+            </button>
             <button class="more-feature-item" id="figmaPluginHealthEntry" type="button" title="检查 Figma 插件的连接和服务状态" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
               <span aria-hidden="true">✓</span><span>Figma插件健康检测</span>
             </button>
@@ -1771,6 +1774,28 @@
       <div id="figmaGuideRoot" class="figma-guide-root"></div>
     </dialog>
 
+    <dialog id="figmaSync" class="utility-dialog" aria-labelledby="figmaSyncTitle">
+      <header><h2 id="figmaSyncTitle">Figma 画板采集</h2><button type="button" class="ghost-action" aria-label="关闭">×</button></header>
+      <div id="fsJobs"></div>
+      <fieldset>
+        <label>设计文件链接<input id="fsUrl" type="url" placeholder="https://www.figma.com/design/…" /></label>
+        <label>个人访问令牌<input id="fsToken" type="password" autocomplete="off" placeholder="已订阅的文件可留空" /></label>
+        <div class="fsRow"><small>在 Figma 设置的 Security 中生成令牌，勾选 file_metadata:read 和 file_content:read。</small>
+          <button id="fsRead" class="ghost-action">读取画板</button>
+        </div>
+        <section id="fsConfig" hidden>
+          <strong id="fsName"></strong>
+          <p>勾选整页会自动采集后续新增的顶层画板，包括分区内的画板。</p>
+          <div id="fsPages"></div>
+          <div class="fsRow"><button id="fsChoose" class="ghost-action">选择目录</button><span id="fsFolder"></span></div>
+          <div class="fsRow">
+            <label>应用运行时每 <select id="fsMinutes"><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60" selected>1 小时</option><option value="360">6 小时</option><option value="1440">24 小时</option></select> 检查一次</label>
+            <button id="fsSave" class="primary-action">保存并采集</button>
+          </div>
+        </section>
+      </fieldset>
+      <p role="status" id="fsStatus"></p>
+    </dialog>
     <dialog id="figmaPluginHealthDialog" class="utility-dialog figma-plugin-health-dialog" aria-labelledby="figmaPluginHealthTitle">
       <header><h2 id="figmaPluginHealthTitle">Figma 插件健康检测</h2><button id="figmaPluginHealthClose" class="ghost-action" type="button" aria-label="关闭健康检测">×</button></header>
       <p class="figma-plugin-health-note">检查插件依赖的五个地址。内网服务需要基地网络，本机 31700 端口需要 ArtHub 客户端运行。</p>
@@ -1875,6 +1900,7 @@
     <script src="js/tutorial-center.js?v=V3.0.37"></script>
     <script src="js/installation-notice.js?v=V3.0.37"></script>
     <script src="js/more-features.js?v=V3.0.37"></script>
+    <script src="js/figma-sync.js"></script>
     <script src="js/figma-plugin-health.js?v=V3.0.37"></script>
     <script src="js/figma-guide.js?v=V3.0.37"></script>
     <script src="js/finder-extension.js?v=V3.0.37"></script>
