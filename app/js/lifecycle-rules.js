@@ -261,17 +261,7 @@ function bindNavigation() {
   els.rulesEntry.addEventListener("click", openContextSettings);
   els.workEntry.addEventListener("click", () => showView("work"));
   els.detectEntry.addEventListener("click", () => showView("detect"));
-  els.figmaAiSkillEntry.addEventListener("click", () => showView("figmaAiSkill"));
-  els.views.figmaAiSkill.querySelectorAll("[data-copy-prompt]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.textContent.trim());
-        showToast("提示词已复制");
-      } catch {
-        showToast("复制失败，请重试");
-      }
-    });
-  });
+  bindFigmaPromptLibrary();
   els.localImageSearchEntry.addEventListener("click", () => showView("localImageSearch"));
   els.dailyReportEntry.addEventListener("click", () => showView("dailyReport"));
   els.tapdReportEntry?.addEventListener("click", async () => {
@@ -332,6 +322,7 @@ function showView(name) {
     work: "填写当前界面工程名，上传切图后可在每张图片旁边直接改名。",
     detect: "上传切图文件夹，按项目组规则检测分辨率是否符合规范。",
     figmaAiSkill: "复制提示词，在 Figma AI 中使用。",
+    figmaPromptTutorial: "Figma AI 拼接与命名教程",
     detectionSettings: "单独配置 UI 切图检测项目组和分辨率参数。",
     localImageSearch: "截图粘贴、图片或中英文文字搜索本地相似素材；图片和查询均不上传。",
     dailyReport: "粘贴整月日报，自动分类、核对工时并生成可复制或导出的提单表。",
@@ -361,6 +352,10 @@ function openContextSettings() {
 }
 
 function navigateBack() {
+  if (currentViewName === "figmaPromptTutorial") {
+    showView("figmaAiSkill");
+    return;
+  }
   if (["rules", "detectionSettings", "generalSettings", "localImageSearchSettings", "apiSettings", "featureTest"].includes(currentViewName)) {
     showView(settingsReturnView || "home");
     return;

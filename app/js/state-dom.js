@@ -88,6 +88,7 @@ const els = {
     work: document.querySelector("#workView"),
     detect: document.querySelector("#detectView"),
     figmaAiSkill: document.querySelector("#figmaAiSkillView"),
+    figmaPromptTutorial: document.querySelector("#figmaPromptTutorialView"),
     detectionSettings: document.querySelector("#detectionSettingsView"),
     localImageSearch: document.querySelector("#localImageSearchView"),
     dailyReport: document.querySelector("#dailyReportView"),

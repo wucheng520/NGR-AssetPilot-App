@@ -147,6 +147,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
       "app",
       "autoStart",
       "backup",
+      "clipboard",
       "credentials",
       "dailyReport",
       "diagnostics",

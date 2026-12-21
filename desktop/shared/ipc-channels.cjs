@@ -35,6 +35,8 @@ module.exports = Object.freeze({
   filesSelectExportDirectory: "ngr:files:select-export-directory",
   filesWriteFile: "ngr:files:write-file",
   dailyReportExport: "ngr:daily-report:export",
+  figmaPromptWorkbook: "ngr:figma-prompts:workbook",
+  clipboardWriteText: "ngr:clipboard:write-text",
   tapdReportOpen: "ngr:tapd-report:open",
   backupBeginExport: "ngr:backup:begin-export",
   backupWriteExportChunk: "ngr:backup:write-export-chunk",

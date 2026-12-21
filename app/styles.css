@@ -4867,7 +4867,7 @@ button:disabled {
 
 /* V3 desktop navigation, prefix library, download action and updater */
 #homeView {
-  grid-template-columns: minmax(0, 550px) minmax(0, 465px) minmax(0, 330px);
+  grid-template-columns: minmax(0, 550px) minmax(0, 465px) minmax(0, 400px);
   gap: 16px;
   padding: 32px 24px 80px;
   box-sizing: border-box;
@@ -4890,7 +4890,7 @@ button:disabled {
   font-size: 21px;
 }
 
-#homeView > :is(#workEntry, #figmaAiSkillEntry) {
+#homeView > #workEntry {
   grid-row: span 2;
   flex-direction: column;
   justify-content: flex-end;
@@ -4899,6 +4899,8 @@ button:disabled {
 }
 
 #homeView > #workEntry strong { font-size: 32px; }
+
+#homeView > #figmaAiSkillEntry { grid-row: span 2; }
 
 .home-entry-icon {
   flex: none;
@@ -4928,7 +4930,28 @@ button:disabled {
 .figma-ai-prompts button {
   padding: 18px 20px;
   text-align: left;
-  white-space: normal;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.figma-prompt-actions {
+  margin-top: 0;
+}
+
+.figma-prompt-form {
+  display: grid;
+  gap: 10px;
+  max-width: 700px;
+  margin-bottom: 16px;
+}
+
+.figma-prompt-form textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
 }
 
 .home-ambient {
@@ -4958,7 +4981,6 @@ button:disabled {
 @media (max-width: 860px) {
   #homeView { grid-template-columns: minmax(0, 500px); }
   #homeView > :is(#workEntry, #figmaAiSkillEntry) { grid-row: auto; }
-  #homeView > #figmaAiSkillEntry { flex-direction: row; align-items: center; justify-content: flex-start; }
 }
 
 .update-available-button {

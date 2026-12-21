@@ -19,7 +19,9 @@ const NAMING_WORKSPACE_KEY = "default";
 const NAMING_WORKSPACE_SAVE_DELAY = 700;
 const DEFAULT_ALBUM_SETTINGS = Object.freeze({ columns: 4, rows: 6, columnGap: 112, rowGap: 46 });
 const MEANING_CACHE_KEY = "ngr-ai-autoname-meaning-cache";
+const FIGMA_PROMPTS_KEY = "ngr-figma-custom-prompts-v1";
 const APP_STORAGE_KEYS = [
+  FIGMA_PROMPTS_KEY,
   STORAGE_KEY,
   SCHEME_KEY,
   PROJECTS_KEY,

@@ -475,6 +475,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
 
   const environmentInfo = () => ({
     platform: process.platform,
+    localUserName: process.env.USERNAME?.trim() || process.env.USER?.trim() || "",
     arch: process.arch,
     version: app.getVersion(),
     isPackaged: app.isPackaged,
@@ -489,6 +490,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const disposeIpc = registerDesktopIpc({
     ipcMain,
     dialog,
+    clipboard,
     shell,
     getWindow: () => mainWindow,
     credentialStore,

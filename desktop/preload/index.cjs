@@ -40,6 +40,8 @@ const channels = Object.freeze({
   filesSelectExportDirectory: "ngr:files:select-export-directory",
   filesWriteFile: "ngr:files:write-file",
   dailyReportExport: "ngr:daily-report:export",
+  figmaPromptWorkbook: "ngr:figma-prompts:workbook",
+  clipboardWriteText: "ngr:clipboard:write-text",
   tapdReportOpen: "ngr:tapd-report:open",
   backupBeginExport: "ngr:backup:begin-export",
   backupWriteExportChunk: "ngr:backup:write-export-chunk",
@@ -185,6 +187,7 @@ const api = deepFreeze({
   files: {
     selectExportDirectory: () => invoke(channels.filesSelectExportDirectory),
     writeFile: (request) => invoke(channels.filesWriteFile, request),
+    figmaPromptWorkbook: (request) => invoke(channels.figmaPromptWorkbook, request),
   },
   backup: {
     beginExport: (request) => invoke(channels.backupBeginExport, request),
@@ -205,6 +208,9 @@ const api = deepFreeze({
   },
   dailyReport: {
     export: (request) => invoke(channels.dailyReportExport, request),
+  },
+  clipboard: {
+    writeText: (text) => invoke(channels.clipboardWriteText, text),
   },
   tapdReport: {
     open: () => invoke(channels.tapdReportOpen),

@@ -65,7 +65,7 @@
           </button>
           <button class="entry-button" id="figmaAiSkillEntry" type="button">
             <svg class="home-entry-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="13" width="7" height="7" rx="1.5"/><path d="M14 4h3a3 3 0 0 1 3 3v2m-16 6v2a3 3 0 0 0 3 3h3m-1-5 6-6"/></svg>
-            <span class="home-entry-copy"><strong>利用 Figma AI 快速拼接<br />命名 Skill</strong></span>
+            <span class="home-entry-copy"><strong>利用FigmaAI大幅度提升拼接效率和拼接正确率</strong><small>自动化拼接,自动化命名SKILL大全</small></span>
           </button>
           <button class="entry-button local-search-entry" id="localImageSearchEntry" type="button">
             <svg class="home-entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20H4V4h16v6M4 15l5-5 3 3m7 6 3 3"/><circle cx="16" cy="16" r="4"/></svg>
@@ -456,12 +456,34 @@
               <h2 id="figmaAiSkillTitle">Figma AI 拼接与命名</h2>
               <p>点击提示词复制</p>
             </div>
+            <div class="action-row figma-prompt-actions">
+              <button class="primary-action" id="figmaPromptAdd" type="button" aria-expanded="false" aria-controls="figmaPromptForm">添加提示词</button>
+              <button class="ghost-action" type="button" data-prompt-workbook="import">导入表格</button>
+              <button class="ghost-action" type="button" data-prompt-workbook="export">导出表格</button>
+              <button class="ghost-action" type="button" data-prompt-workbook="template">下载模板</button>
+              <button class="ghost-action" id="figmaPromptTutorialEntry" type="button">图文和视频教程</button>
+            </div>
           </div>
-          <div class="figma-ai-prompts">
-            <button class="ghost-action" type="button" data-copy-prompt>把我选中的这个组件复制到xxx画板跟效果图对齐位置</button>
-            <button class="ghost-action" type="button" data-copy-prompt>帮我把这个组件的命名按我们的项目组规范进行命名</button>
-            <button class="ghost-action" type="button" data-copy-prompt>这些都是背景装饰品,你就按这个资源命名,把重复的前缀去掉,然后按剩下的命名进行 驼峰命名,去掉所有的下划线。</button>
+          <form id="figmaPromptForm" class="figma-prompt-form hidden">
+            <label for="figmaPromptText">自定义提示词</label>
+            <textarea id="figmaPromptText" rows="4" maxlength="32767" required></textarea>
+            <div class="action-row">
+              <button class="primary-action" type="submit">保存提示词</button>
+              <button class="ghost-action" id="figmaPromptCancel" type="button">取消</button>
+            </div>
+          </form>
+          <div class="figma-ai-prompts" id="figmaPromptList" data-author="五成">
+            <button class="ghost-action" type="button" data-copy-prompt="FIGMA-001" data-added-at="2026-12-21T16:17:54+08:00">把我选中的这个组件复制到xxx画板跟效果图对齐位置</button>
+            <button class="ghost-action" type="button" data-copy-prompt="FIGMA-002" data-added-at="2026-12-21T16:17:54+08:00">帮我把这个组件的命名按我们的项目组规范进行命名</button>
+            <button class="ghost-action" type="button" data-copy-prompt="FIGMA-003" data-added-at="2026-12-21T16:24:04+08:00" data-modified-at="2026-12-21T16:27:10+08:00">这些都是背景装饰品,你就按这个资源命名,把重复的前缀去掉,然后按剩下的命名进行 驼峰命名,去掉所有的下划线,如果有.png后缀也需要去掉</button>
           </div>
+        </section>
+
+        <section class="view" id="figmaPromptTutorialView" aria-labelledby="figmaPromptTutorialTitle">
+          <div class="section-head">
+            <h2 id="figmaPromptTutorialTitle">图文和视频教程</h2>
+          </div>
+          <p class="empty-state">暂无</p>
         </section>
 
         <section class="view local-search-view" id="localImageSearchView">
@@ -1900,6 +1922,7 @@
     <script src="js/state-dom.js?v=V3.0.37"></script>
     <script src="js/local-image-browser.js?v=V3.0.37"></script>
     <script src="js/local-image-search.js?v=V3.0.37"></script>
+    <script src="js/figma-prompt-library.js?v=V3.0.37"></script>
     <script src="js/lifecycle-rules.js?v=V3.0.37"></script>
     <script src="js/uploads-editor-translator.js?v=V3.0.37"></script>
     <script src="js/ai-workflow.js?v=V3.0.37"></script>
