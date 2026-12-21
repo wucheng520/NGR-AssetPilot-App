@@ -261,6 +261,7 @@ function bindNavigation() {
   els.rulesEntry.addEventListener("click", openContextSettings);
   els.workEntry.addEventListener("click", () => showView("work"));
   els.detectEntry.addEventListener("click", () => showView("detect"));
+  els.figmaAiSkillEntry.addEventListener("click", () => showToast("Figma AI 拼接与命名功能待接入"));
   els.localImageSearchEntry.addEventListener("click", () => showView("localImageSearch"));
   els.dailyReportEntry.addEventListener("click", () => showView("dailyReport"));
   els.tapdReportEntry?.addEventListener("click", async () => {

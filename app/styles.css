@@ -4867,7 +4867,7 @@ button:disabled {
 
 /* V3 desktop navigation, prefix library, download action and updater */
 #homeView {
-  grid-template-columns: minmax(0, 550px) minmax(0, 465px);
+  grid-template-columns: minmax(0, 550px) minmax(0, 465px) minmax(0, 330px);
   gap: 16px;
   padding: 32px 24px 80px;
   box-sizing: border-box;
@@ -4890,7 +4890,7 @@ button:disabled {
   font-size: 21px;
 }
 
-#homeView > #workEntry {
+#homeView > :is(#workEntry, #figmaAiSkillEntry) {
   grid-row: span 2;
   flex-direction: column;
   justify-content: flex-end;
@@ -4917,6 +4917,7 @@ button:disabled {
 
 #workEntry .home-entry-icon { padding: 18px; background: #e8effa; }
 #localImageSearchEntry .home-entry-icon { background: #eeedf7; }
+#figmaAiSkillEntry .home-entry-icon { background: #eeeaf8; }
 
 .home-ambient {
   position: absolute;
@@ -4944,7 +4945,8 @@ button:disabled {
 
 @media (max-width: 860px) {
   #homeView { grid-template-columns: minmax(0, 500px); }
-  #homeView > #workEntry { grid-row: auto; }
+  #homeView > :is(#workEntry, #figmaAiSkillEntry) { grid-row: auto; }
+  #homeView > #figmaAiSkillEntry { flex-direction: row; align-items: center; justify-content: flex-start; }
 }
 
 .update-available-button {

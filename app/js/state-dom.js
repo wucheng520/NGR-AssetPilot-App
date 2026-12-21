@@ -103,6 +103,7 @@ const els = {
   feedbackFormLink: document.querySelector("#feedbackFormLink"),
   workEntry: document.querySelector("#workEntry"),
   detectEntry: document.querySelector("#detectEntry"),
+  figmaAiSkillEntry: document.querySelector("#figmaAiSkillEntry"),
   localImageSearchEntry: document.querySelector("#localImageSearchEntry"),
   dailyReportEntry: document.querySelector("#dailyReportEntry"),
   tapdReportEntry: document.querySelector("#tapdReportEntry"),
