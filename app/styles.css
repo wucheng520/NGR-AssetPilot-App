@@ -4919,6 +4919,18 @@ button:disabled {
 #localImageSearchEntry .home-entry-icon { background: #eeedf7; }
 #figmaAiSkillEntry .home-entry-icon { background: #eeeaf8; }
 
+.figma-ai-prompts {
+  display: grid;
+  gap: 12px;
+  max-width: 700px;
+}
+
+.figma-ai-prompts button {
+  padding: 18px 20px;
+  text-align: left;
+  white-space: normal;
+}
+
 .home-ambient {
   position: absolute;
   inset: 0;
