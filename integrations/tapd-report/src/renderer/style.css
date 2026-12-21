@@ -599,6 +599,15 @@ button.bug-image-lightbox-close:hover:not(:disabled) {
   border-radius: 2px 2px 0 0;
   background: var(--accent);
 }
+.tab-pending-dot {
+  position: absolute;
+  top: 12px;
+  right: -10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d92d20;
+}
 .report-summary {
   display: inline-flex;
   gap: 16px;
@@ -693,6 +702,14 @@ td:last-child {
 }
 .preview-table select {
   min-width: 70px;
+  font-size: 13px;
+}
+.work-date-editors {
+  display: grid;
+  gap: 6px;
+}
+.work-date-editors input {
+  width: 132px;
   font-size: 13px;
 }
 .empty-state {

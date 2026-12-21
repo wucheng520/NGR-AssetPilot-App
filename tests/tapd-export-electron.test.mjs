@@ -9,13 +9,14 @@ import { strFromU8, unzipSync } from "fflate";
 import { LocalStore } from "../desktop/services/tapd-report-runtime.mjs";
 import { monthPeriod, todayShanghai } from "../integrations/tapd-report/src/shared/report.ts";
 
-test("源码报表界面可勾选导出含图片 Excel，并明确显示快照时间和内置模块身份", { timeout: 60_000 }, async () => {
+test("源码月报可编辑日期、提示待确认字段并导出含图片 Excel", { timeout: 60_000 }, async () => {
   const root = path.resolve(import.meta.dirname, "..");
   await fs.mkdir(path.join(root, ".local/tmp"), { recursive: true });
   const runRoot = await fs.mkdtemp(path.join(root, ".local/tmp", "tapd-export-e2e-"));
   const userData = path.join(runRoot, "UserData");
   const today = todayShanghai();
   const period = monthPeriod(today.slice(0, 7));
+  const editedDate = today === period.start ? period.end : period.start;
   const mediaRoot = path.join(runRoot, `TAPD-Bug图片--${period.start}至${period.end}`);
   const mediaFolder = path.join(mediaRoot, "101-图片导出验收");
   await fs.mkdir(mediaFolder, { recursive: true });
@@ -27,7 +28,7 @@ test("源码报表界面可勾选导出含图片 Excel，并明确显示快照�
       id: "export-fixture", capturedAt: "2026-10-13T17:00:37.968Z", account: "测试用户",
       scope: { kind: "range", period }, total: 1, loaded: 1, complete: true, issues: [], groups: [],
       items: [{ key: "1:Bug:101", id: "101", shortId: "101", workspaceId: "1", workspaceName: "测试项目",
-        type: "Bug", typeLabel: "Bug", title: "【S2】【运营活动】图片导出验收", status: "已解决", owner: "测试用户",
+        type: "Bug", typeLabel: "Bug", title: "【S2】图片导出验收", status: "已解决", owner: "测试用户",
         processedAt: `${today} 10:00:00`, url: "https://tapd.tencent.com/tapd_fe/1/bug/detail/101" }],
     });
     store.recordExport(mediaRoot, "bug-images", false);
@@ -48,6 +49,20 @@ test("源码报表界面可勾选导出含图片 Excel，并明确显示快照�
     const actions = steps.getByRole("listitem");
     assert.equal(await actions.nth(0).getByRole("button", { name: "登录 TAPD" }).isVisible(), true);
     assert.equal(await actions.nth(1).getByRole("button", { name: "抓取所选日期" }).isVisible(), true);
+    const monthlyTab = report.getByRole("tab", { name: "月报行预览" });
+    await monthlyTab.locator(".tab-pending-dot").waitFor();
+    await monthlyTab.click();
+    const confirmations = report.getByRole("region", { name: "确认 S 等级与分类" });
+    await confirmations.getByLabel("分类 101").selectOption("运营活动");
+    await monthlyTab.locator(".tab-pending-dot").waitFor({ state: "detached" });
+    const date = report.getByLabel(/图片导出验收 工作日期/);
+    assert.equal(await date.inputValue(), today);
+    await date.fill(editedDate);
+    await report.getByText("工作日期已保存，报表已更新", { exact: true }).waitFor();
+    assert.equal(await date.inputValue(), editedDate);
+    assert.deepEqual(await report.evaluate(async () => (
+      (await window.tapd.load()).overrides["1:Bug:101"].dates
+    )), [editedDate]);
     const confirm = actions.nth(2).getByRole("button", { name: "确认等级 / 分类" });
     await confirm.click();
     assert.equal(await report.getByRole("region", { name: "确认 S 等级与分类" }).isVisible(), true);
@@ -67,6 +82,7 @@ test("源码报表界面可勾选导出含图片 Excel，并明确显示快照�
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(outputPath);
     assert.equal(workbook.worksheets.length, 1);
+    assert.equal(workbook.worksheets[0].getCell("C2").value.toISOString().slice(0, 10), editedDate);
     assert.match(strFromU8(unzipSync(await fs.readFile(outputPath))["xl/worksheets/sheet1.xml"]), /<c r="M2"[^>]* vm="1"/);
     assert.match(await report.locator(".report-status").innerText(), /已嵌入 1 张游戏截图/);
     assert.match(await report.locator("footer").innerText(), /TAPD 报表.*内置模块/);
