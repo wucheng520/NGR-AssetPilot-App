@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { FINDER_ID, FINDER_DOWNLOAD, FINDER_ENTRY, FINDER_SCHEME, inspectFinderExtension, readFinderExtensionMetadata } from "./finder-extension-files.mjs";
 export { FINDER_ID, FINDER_DOWNLOAD, FINDER_ENTRY, FINDER_SCHEME, inspectFinderExtension };
 const require = createRequire(import.meta.url);
@@ -279,7 +280,10 @@ export class InterfaceFinderExtension {
     if (typeof module?.createFinderRuntime !== "function") throw new Error("扩展未提供兼容的工作台接口，请重新导入正式扩展包");
     if (!visible && module.localAccessVersion !== 1) throw new Error("请更新快速找界面组件");
     let runtime;
-    runtime = await module.createFinderRuntime({ hosted: true, background: Boolean(bundled) || !visible, keepAliveOnClose: () => Boolean(this.localAccess || this.sharedInferenceRuntime === runtime), componentRoot: this.componentRoot, additionalAiComponents: this.additionalAiComponents, root: path.join(entry.root, "resources", "app.asar"), resourcesRoot: path.join(entry.root, "resources"), profileRoot: path.join(this.userDataPath, "extensions-data", FINDER_ID), cacheRoot: path.join(this.userDataPath, "extensions-cache", FINDER_ID), inheritSettingsFile: path.join(this.appDataPath, "QuickInterfaceFinder", "settings.json"), session: this.sessionFactory?.(), version: entry.version, parentWindow: this.getWindow(), onClosed: () => { if (this.runtime === runtime) this.runtime = null; if (this.sharedInferenceRuntime === runtime) this.sharedInferenceRuntime = null; } });
+    const root = path.join(entry.root, "resources", "app.asar");
+    // Load the exact file URL used by the runtime's IPC sender check.
+    const page = bundled ? { devURL: pathToFileURL(path.join(root, "dist", "index.html")).href } : {};
+    runtime = await module.createFinderRuntime({ ...page, hosted: true, background: Boolean(bundled) || !visible, keepAliveOnClose: () => Boolean(this.localAccess || this.sharedInferenceRuntime === runtime), componentRoot: this.componentRoot, additionalAiComponents: this.additionalAiComponents, root, resourcesRoot: path.join(entry.root, "resources"), profileRoot: path.join(this.userDataPath, "extensions-data", FINDER_ID), cacheRoot: path.join(this.userDataPath, "extensions-cache", FINDER_ID), inheritSettingsFile: path.join(this.appDataPath, "QuickInterfaceFinder", "settings.json"), session: this.sessionFactory?.(), version: entry.version, parentWindow: this.getWindow(), onClosed: () => { if (this.runtime === runtime) this.runtime = null; if (this.sharedInferenceRuntime === runtime) this.sharedInferenceRuntime = null; } });
     if (!runtime || !["start", "show", "dispose", "getWindow"].every(key => typeof runtime[key] === "function")) throw new Error("扩展工作台接口不完整");
     this.runtime = runtime;
     try {

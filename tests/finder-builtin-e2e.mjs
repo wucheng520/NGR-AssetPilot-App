@@ -38,7 +38,14 @@ try {
     });
     return finder;
   };
-  await open();
+  const finder = await open();
+  await finder.getByRole('button', { name: '添加工作区', exact: true }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await finder.getByRole('button').allTextContents(), ['添加工作区', '创建工作区']);
+  await instance.evaluate(({ dialog }) => {
+    dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] });
+  });
+  assert.equal(await finder.evaluate(() => window.quickUI.chooseLibrary()), null);
+  assert.equal(await finder.evaluate(() => window.quickUI.createLibrary()), null);
   await instance.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('finder-builtin')).close());
   // Shared inference can retain an invisible Finder window after it is closed.
