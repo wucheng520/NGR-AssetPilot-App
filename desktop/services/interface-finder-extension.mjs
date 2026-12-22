@@ -270,7 +270,8 @@ export class InterfaceFinderExtension {
     }
     await this.refreshBound(); this.checkActive();
     if (!this.cachedBound) { this.progress = null; return { ...this.snapshot(), launched: false }; }
-    const entry = await this.bundledFinder?.({ verify: true }) ?? await this.current({ verifyHashes: "auto" });
+    const bundled = await this.bundledFinder?.({ verify: true });
+    const entry = bundled ?? await this.current({ verifyHashes: "auto" });
     this.checkActive();
     this.updateProgress({ phase: "loading", stage: "加载工作台", indeterminate: true });
     const module = await this.loadRuntime(path.join(entry.root, ...FINDER_ENTRY.split("/")));
@@ -278,10 +279,22 @@ export class InterfaceFinderExtension {
     if (typeof module?.createFinderRuntime !== "function") throw new Error("扩展未提供兼容的工作台接口，请重新导入正式扩展包");
     if (!visible && module.localAccessVersion !== 1) throw new Error("请更新快速找界面组件");
     let runtime;
-    runtime = await module.createFinderRuntime({ hosted: true, background: !visible, keepAliveOnClose: () => Boolean(this.localAccess || this.sharedInferenceRuntime === runtime), componentRoot: this.componentRoot, additionalAiComponents: this.additionalAiComponents, root: path.join(entry.root, "resources", "app.asar"), resourcesRoot: path.join(entry.root, "resources"), profileRoot: path.join(this.userDataPath, "extensions-data", FINDER_ID), cacheRoot: path.join(this.userDataPath, "extensions-cache", FINDER_ID), inheritSettingsFile: path.join(this.appDataPath, "QuickInterfaceFinder", "settings.json"), session: this.sessionFactory?.(), version: entry.version, parentWindow: this.getWindow(), onClosed: () => { if (this.runtime === runtime) this.runtime = null; if (this.sharedInferenceRuntime === runtime) this.sharedInferenceRuntime = null; } });
+    runtime = await module.createFinderRuntime({ hosted: true, background: Boolean(bundled) || !visible, keepAliveOnClose: () => Boolean(this.localAccess || this.sharedInferenceRuntime === runtime), componentRoot: this.componentRoot, additionalAiComponents: this.additionalAiComponents, root: path.join(entry.root, "resources", "app.asar"), resourcesRoot: path.join(entry.root, "resources"), profileRoot: path.join(this.userDataPath, "extensions-data", FINDER_ID), cacheRoot: path.join(this.userDataPath, "extensions-cache", FINDER_ID), inheritSettingsFile: path.join(this.appDataPath, "QuickInterfaceFinder", "settings.json"), session: this.sessionFactory?.(), version: entry.version, parentWindow: this.getWindow(), onClosed: () => { if (this.runtime === runtime) this.runtime = null; if (this.sharedInferenceRuntime === runtime) this.sharedInferenceRuntime = null; } });
     if (!runtime || !["start", "show", "dispose", "getWindow"].every(key => typeof runtime[key] === "function")) throw new Error("扩展工作台接口不完整");
     this.runtime = runtime;
-    try { this.checkActive(); await runtime.start(); this.checkActive(); }
+    try {
+      this.checkActive();
+      await runtime.start();
+      this.checkActive();
+      if (bundled) {
+        // The bundled Finder requests fullscreen when it creates its window.
+        const window = runtime.getWindow();
+        if (window.isFullScreen()) window.setFullScreen(false);
+        if (visible) window.maximize();
+        else window.once("show", () => window.maximize());
+        if (visible) await runtime.show();
+      }
+    }
     catch (failure) { await runtime.dispose().catch(() => {}); if (this.runtime === runtime) this.runtime = null; throw failure; }
     this.cachedBound = entry;
     this.updateProgress({ phase: "complete", stage: "工作台已打开", state: "complete" });

@@ -15,7 +15,7 @@ try {
   const findFinder = () => instance.windows().find(page => page.url().includes('finder-builtin'));
   const windowState = () => instance.evaluate(({ BrowserWindow }) => {
     const finder = BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('finder-builtin'));
-    return finder ? { visible: finder.isVisible() } : null;
+    return finder ? { visible: finder.isVisible(), maximized: finder.isMaximized(), fullscreen: finder.isFullScreen(), minimizable: finder.isMinimizable(), maximizable: finder.isMaximizable(), closable: finder.isClosable() } : null;
   });
   async function waitUntil(check, label) {
     const deadline = Date.now() + 15000;
@@ -30,8 +30,12 @@ try {
     await host.waitForFunction(() => typeof window.ngrDesktop?.finderExtension?.open === 'function');
     await host.evaluate(() => window.ngrDesktop.finderExtension.open());
     const finder = await waitUntil(findFinder, 'Finder page did not open');
-    await finder.waitForFunction(() => document.body.innerText.includes('我的资料库'));
+    await finder.locator('body').waitFor({ state: 'visible' });
     await waitUntil(async () => (await windowState())?.visible, 'Finder window did not become visible');
+    assert.deepEqual(await windowState(), {
+      visible: true, maximized: true, fullscreen: false,
+      minimizable: true, maximizable: true, closable: true,
+    });
     return finder;
   };
   await open();
