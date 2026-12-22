@@ -46,6 +46,31 @@ try {
   });
   assert.equal(await finder.evaluate(() => window.quickUI.chooseLibrary()), null);
   assert.equal(await finder.evaluate(() => window.quickUI.createLibrary()), null);
+  const workspace = path.join(profile, 'layout-workspace');
+  await fs.mkdir(workspace);
+  await instance.evaluate(({ dialog }, folder) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+  }, workspace);
+  await finder.getByRole('button', { name: '创建工作区' }).click();
+  const layout = finder.getByRole('button', { name: '布局', exact: true });
+  await layout.waitFor();
+  assert.equal(await finder.getByRole('button', { name: '字段', exact: true }).count(), 0);
+  const menu = finder.locator('#seek-layout-menu');
+  await layout.click();
+  await menu.getByRole('button', { name: '卡片', exact: true }).click();
+  await menu.waitFor({ state: 'hidden' });
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '卡片', exact: true }).getAttribute('aria-pressed'), 'true');
+  await menu.getByText('显示字段', { exact: true }).click();
+  await menu.getByRole('checkbox', { name: '文件大小', exact: true }).waitFor();
+  await menu.getByRole('button', { name: '表格', exact: true }).click();
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '表格', exact: true }).getAttribute('aria-pressed'), 'true');
+  await menu.getByRole('button', { name: '资料表', exact: true }).click();
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '资料表', exact: true }).getAttribute('aria-pressed'), 'true');
+  await finder.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
   await instance.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('finder-builtin')).close());
   // Shared inference can retain an invisible Finder window after it is closed.
