@@ -15,6 +15,7 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
   let app = await launch();
   try {
     const page = await app.firstWindow();
+    await page.setViewportSize({ width: 1800, height: 1000 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -168,8 +169,7 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
     await page.locator('.lexicon-entry[data-term="Button"]').click();
     assert.equal(await page.locator(".album-final-field input").inputValue(), "Home_Button");
     // Smaller desktop window: the drawer and permanent tools stay inside the viewport.
-    await app.evaluate(({ BrowserWindow }) => { const win = BrowserWindow.getAllWindows()[0]; win.unmaximize(); win.setSize(1100, 700); });
-    await page.waitForFunction(() => innerHeight < 750);
+    await page.setViewportSize({ width: 1100, height: 700 });
     await page.screenshot({ path: path.join(evidence, "small-window.png") });
     const geometry = await page.locator("#lexiconPanel").boundingBox();
     const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
@@ -183,6 +183,7 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
     await app.close();
     app = await launch();
     const restored = await app.firstWindow();
+    await restored.setViewportSize({ width: 1800, height: 1000 });
     await restored.waitForFunction(() => document.querySelector("#generalSettingsView .settings-tabs"));
     await restored.locator("#workEntry").click();
     await restored.waitForFunction(() => assets.length === 24);

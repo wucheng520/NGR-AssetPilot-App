@@ -116,6 +116,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
 
   try {
     const window = await electronApp.firstWindow();
+    await window.setViewportSize({ width: 1800, height: 1000 });
     await window.waitForLoadState("domcontentloaded");
     await window.waitForFunction(() => Boolean(window.ngrDesktop?.environment?.getInfo));
 
