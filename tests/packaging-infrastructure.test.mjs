@@ -115,10 +115,11 @@ test("正式版、开发版和测试版身份、入口、数据与产物完全�
     const notesExpected = fs.existsSync(notesPath);
     assert.equal(notesResource?.from, notesExpected ? notesPath : undefined);
     assert.ok(config.extraResources.some(({ to }) => to === "rt"));
-    assert.equal(config.extraResources.length, 3 + Number(cloudExpected) + Number(notesExpected));
+    assert.equal(config.extraResources.length, 4 + Number(cloudExpected) + Number(notesExpected));
     assert.equal(config.nsis.include, path.join(projectRoot, "build", "install-events.nsh"));
     assert.ok(config.extraResources.some(({ to }) => to === "finder-builtin/resources/app.asar"));
-    assert.ok(config.files.some(entry => entry.to === "build/finder-builtin.component.json"));
+    assert.ok(config.extraResources.some(({ to }) => to === "finder-builtin/component.json"));
+    assert.ok(config.files.includes("desktop/**/*"));
     const trayIcon = config.extraResources.find(({ to }) => to === "tray-icon.ico");
     assert.match(trayIcon.from, /brand[\\/]icon\.ico$/);
     assert.equal(config.extraResources.some(({ to }) => to === "offline-translation"), false);

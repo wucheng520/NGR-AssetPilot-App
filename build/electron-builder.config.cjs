@@ -64,6 +64,7 @@ if (fs.existsSync(installationReleaseNotesPath)) {
 const finderRoot = process.env.NGR_BUILTIN_FINDER_DIR || path.join(projectRoot, ".local", "build", "finder-builtin");
 const finderManifest = path.join(finderRoot, "component.json");
 const finderAsar = path.join(finderRoot, "resources", "app.asar");
+extraResources.push({ from: finderManifest, to: "finder-builtin/component.json" });
 extraResources.push({ from: finderAsar, to: "finder-builtin/resources/app.asar" });
 const managedProviderConfigPath = path.join(projectRoot, ".local", "build", "managed-provider-config.json");
 if (!releasePolicy.offlineTranslationOnly && fs.existsSync(managedProviderConfigPath)) {
@@ -114,12 +115,7 @@ module.exports = {
     output: path.join(projectRoot, ".local/artifacts", edition),
   },
   files: [
-    {
-      from: "desktop",
-      to: "desktop",
-      filter: ["**/*", "!services/test-secrets.mjs"],
-    },
-    { from: finderManifest, to: "build/finder-builtin.component.json" },
+    "desktop/**/*",
     "app/**/*",
     "package.json",
     "LICENSE",

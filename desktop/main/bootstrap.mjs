@@ -241,7 +241,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     ? path.join(process.resourcesPath, "finder-builtin")
     : path.join(app.getAppPath(), ".local", "build", "finder-builtin");
   const bundledFinderManifest = app.isPackaged
-    ? new URL("../../build/finder-builtin.component.json", import.meta.url)
+    ? pathToFileURL(path.join(process.resourcesPath, "finder-builtin", "component.json"))
     : pathToFileURL(path.join(bundledFinderRoot, "component.json"));
   const bundledFinderLock = await import(bundledFinderManifest, { with: { type: "json" } })
     .then(module => module.default)
