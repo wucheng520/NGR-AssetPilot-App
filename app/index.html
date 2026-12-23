@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NGR AssetPilot｜AI资源领航</title>
+    <link rel="icon" href="assets/brand/icon.ico" />
     <link rel="stylesheet" href="styles.css?v=V3.0.39" />
     <link rel="stylesheet" href="tutorials/figma-guide.css?v=V3.0.39" />
   </head>
@@ -49,7 +50,12 @@
         <button class="settings-button" id="rulesEntry" type="button" aria-label="设置" title="设置">⚙</button>
       </header>
 
+      <aside class="browser-connection" id="browserConnection" role="status" hidden></aside>
       <main>
+        <section class="view browser-finder-view" id="browserFinderView" hidden>
+          <button id="browserFinderDesktop" type="button" class="ghost-action">在桌面端打开</button>
+          <iframe id="browserFinderFrame" title="快速找界面"></iframe>
+        </section>
         <section class="home-view view active" id="homeView">
           <div class="local-tools-announcement" id="localToolsAnnouncement" hidden>
             <span>现已支持MCP，让AI一句话调用软件内置功能</span>
@@ -1935,6 +1941,7 @@
     <script src="js/workspace-storage.js?v=V3.0.39"></script>
     <script src="js/workspace-migration.js?v=V3.0.39"></script>
     <script src="js/feature-tests.js?v=V3.0.39"></script>
+    <script src="js/browser-workspace.js?v=V3.0.39"></script>
     <script src="js/main.js?v=V3.0.39"></script>
     <script src="js/selection-actions.js?v=V3.0.39"></script>
     <script src="js/lexicon-panel.js?v=V3.0.39"></script>

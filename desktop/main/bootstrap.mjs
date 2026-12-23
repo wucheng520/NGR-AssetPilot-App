@@ -317,7 +317,15 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const localAssetRpc = createLocalAssetRendererRpc({ getWindow: () => mainWindow });
   const localAssets = createLocalAssetTools({ dialog, getWindow: () => mainWindow, runRenderer: localAssetRpc.run });
   const localTools = new LocalToolsServer({
-    webRoot: path.join(appRoot, "local-web"),
+    webRoot: appRoot,
+    getDetectionSettings: signal => localAssetRpc.run("browser_detection_settings", {}, { signal }),
+    showDesktop: async finder => {
+      if (finder) return finderExtension.open();
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    },
     assets: localAssets,
     getFinder: () => finderExtension.getLocalRuntime(),
     onAccessChanged: async state => {

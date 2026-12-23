@@ -115,6 +115,7 @@
         relativePath,
         status: entry.status,
         message: entry.message,
+        baseNames: asset.recommendations,
         recommendations: asset.recommendations.map((finalBaseName) => buildExportName({ ...asset, finalBaseName })),
         proposedName: buildExportName(asset),
         projectFolder: buildExportProjectFolderName(asset),
@@ -141,6 +142,9 @@
   async function run(action, payload, signal) {
     signal.throwIfAborted();
     switch (action) {
+      case "browser_detection_settings":
+        if (!detectionProfiles) throw new Error("not_ready");
+        return { profiles: detectionProfiles.map(normalizeDetectionProfile), activeId: activeDetectionProfileId };
       case "prepare_naming":
         jobs.clear();
         return prepareNaming(payload, signal);

@@ -50,6 +50,10 @@ function safeList(values) {
   return Array.isArray(values) ? values.slice(0, MAX_JOB_FILES).map((item) => safeText(item, 1024)).filter(Boolean) : [];
 }
 
+function canReadBrowserImage(name) {
+  return isLocalNamingImage(name) || /\.(bmp|tiff?|ico|avif|heic)$/i.test(name);
+}
+
 function sourceSummary(source) {
   return { sourceId: source.id, name: source.name, fileCount: source.files.size };
 }
@@ -94,6 +98,7 @@ function rendererResult(type, file, result) {
       relativePath: file.relativePath,
       status: result.status,
       recommendations: safeList(result.recommendations).slice(0, 5),
+      baseNames: safeList(result.baseNames).slice(0, 5),
       proposedName: requireExportFilename(result.proposedName, file.name),
       projectFolder: requireExportComponent(result.projectFolder),
       ...(result.message ? { message: safeText(result.message) } : {}),
@@ -193,7 +198,7 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
     return source;
   }
 
-  function listSources(args) {
+  function listSources(args, _signal, browser) {
     recordWithKeys(args, { sourceId: true, offset: true, limit: true });
     const summaries = [...sources.values()].map(sourceSummary);
     if (args.sourceId === undefined) return { sources: summaries };
@@ -207,7 +212,7 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
       sources: summaries,
       total: source.files.size,
       files: [...source.files.values()].slice(offset, offset + limit)
-        .map(({ relativePath, stats }) => ({ relativePath, size: Number(stats.size) })),
+        .map(({ relativePath, stats, name }) => ({ relativePath, size: Number(stats.size), ...(browser ? { image: canReadBrowserImage(name) } : {}) })),
     };
   }
 
@@ -364,8 +369,8 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
     return jobSnapshot(job);
   }
 
-  async function exportCopies(args, signal) {
-    recordWithKeys(args, { jobId: true, edits: true });
+  async function exportCopies(args, signal, browser) {
+    recordWithKeys(args, browser ? { jobId: true, edits: true, relativePaths: true } : { jobId: true, edits: true });
     const job = requireJob(args.jobId);
     if (job.status !== "completed" || job.type !== "naming") {
       throw new DesktopError("LOCAL_ASSET_EXPORT_JOB_INVALID", "请先完成资源命名");
@@ -379,21 +384,31 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
     const edits = new Map();
     const exportableByPath = new Map(job.results.filter((result) => result.proposedName).map((result) => [result.relativePath, result]));
     for (const edit of inputEdits) {
-      recordWithKeys(edit, editSchema.properties);
+      recordWithKeys(edit, browser ? { ...editSchema.properties, projectFolder: true } : editSchema.properties);
       const file = inputFiles.get(edit.relativePath);
       if (!file || !exportableByPath.has(edit.relativePath) || edits.has(edit.relativePath)) {
         throw new DesktopError("LOCAL_ASSET_EXPORT_EDITS_INVALID", "修改项须对应此任务中有命名结果的文件");
       }
-      edits.set(edit.relativePath, requireExportFilename(edit.name, file.name));
+      edits.set(edit.relativePath, {
+        name: requireExportFilename(edit.name, file.name),
+        ...(browser && edit.projectFolder !== undefined ? { projectFolder: requireExportComponent(edit.projectFolder) } : {}),
+      });
+    }
+    const selection = args.relativePaths;
+    if (selection !== undefined && (!Array.isArray(selection) || selection.length > MAX_JOB_FILES ||
+      new Set(selection).size !== selection.length || selection.some(relativePath => !inputFiles.has(relativePath)))) {
+      throw new DesktopError("LOCAL_ASSET_EXPORT_EDITS_INVALID", "导出文件不属于此任务");
     }
     const destinations = new Set();
-    const candidates = job.results.map((result) => {
+    const candidates = job.results.filter(result => selection === undefined || selection.includes(result.relativePath)).map((result) => {
       if (!result.proposedName) return { relativePath: result.relativePath, status: "skipped", message: "此文件没有可导出的名称" };
-      const name = edits.get(result.relativePath) || result.proposedName;
-      const key = (result.projectFolder + "/" + name).toLowerCase();
+      const edit = edits.get(result.relativePath);
+      const name = edit?.name || result.proposedName;
+      const projectFolder = edit?.projectFolder || result.projectFolder;
+      const key = (projectFolder + "/" + name).toLowerCase();
       if (destinations.has(key)) throw new DesktopError("LOCAL_ASSET_EXPORT_DUPLICATE", "有多个文件使用相同的导出名称，请先修改");
       destinations.add(key);
-      return { relativePath: result.relativePath, projectFolder: result.projectFolder, name };
+      return { relativePath: result.relativePath, projectFolder, name };
     });
     if (!destinations.size) throw new DesktopError("LOCAL_ASSET_EXPORT_EMPTY", "此任务没有可导出的文件");
     activeExports.add(job.id);
@@ -452,14 +467,14 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
     ["grant_sources", grantSources],
   ]);
 
-  async function invoke(method, args = {}, { signal: requestSignal } = {}) {
+  async function invoke(method, args = {}, { signal: requestSignal, browser = false } = {}) {
     ensureActive();
     const signal = requestSignal ? AbortSignal.any([session.signal, requestSignal]) : session.signal;
     signal.throwIfAborted();
     prune();
     const handler = methods.get(method);
     if (!handler) throw new DesktopError("LOCAL_ASSET_METHOD_INVALID", "资源操作不存在");
-    return handler(args, signal);
+    return handler(args, signal, browser);
   }
 
   const tools = [
@@ -499,6 +514,15 @@ export function createLocalAssetTools({ dialog, getWindow, runRenderer, now = Da
     reset();
   }
 
-  return { tools, invoke, reset, dispose };
+  async function readBrowserFile(sourceId, relativePath, signal) {
+    ensureActive();
+    prune();
+    const file = requireSource(sourceId).files.get(relativePath);
+    if (!file) throw new DesktopError("LOCAL_ASSET_FILE_NOT_GRANTED", "文件不在已授权来源内");
+    if (!canReadBrowserImage(file.name)) throw new DesktopError("LOCAL_ASSET_FILE_NOT_IMAGE", "此文件不支持图片预览");
+    return readLocalAsset(file, signal);
+  }
+
+  return { tools, invoke, reset, dispose, readBrowserFile };
 }
 

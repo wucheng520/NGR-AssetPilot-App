@@ -18,8 +18,11 @@ const TYPES = new Map(Object.entries({
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
-  ".woff2": "font/woff2", ".ico": "image/x-icon", ".wasm": "application/wasm",
+  ".json": "application/json", ".gif": "image/gif", ".jpeg": "image/jpeg",
+  ".woff": "font/woff", ".woff2": "font/woff2", ".ico": "image/x-icon", ".wasm": "application/wasm",
 }));
+const browserSourceMethods = new Set(["start_naming", "start_slice_check"]);
+const browserJobMethods = new Set(["get_asset_job", "cancel_asset_job", "export_named_copies"]);
 const CSP = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'; object-src 'none'";
 const secret = () => randomBytes(32).toString("base64url");
 function equal(a, b) {
@@ -70,7 +73,12 @@ async function sendStatic(response, root, relative) {
   const file = path.join(root, ...pieces);
   const type = TYPES.get(path.extname(file).toLowerCase());
   if (!type) throw fail(404, "页面不存在");
-  const contents = await fs.readFile(file).catch(error => {
+  const realRoot = await fs.realpath(root);
+  const contents = await fs.realpath(file).then(realFile => {
+    const relative = path.relative(realRoot, realFile);
+    if (relative.startsWith(".." + path.sep) || relative === ".." || path.isAbsolute(relative)) throw fail(404, "页面不存在");
+    return fs.readFile(realFile);
+  }).catch(error => {
     if (error.code === "ENOENT" || error.code === "EISDIR") throw fail(404, "页面不存在");
     throw error;
   });
@@ -79,8 +87,8 @@ async function sendStatic(response, root, relative) {
 }
 
 export class LocalToolsServer {
-  constructor({ port = 5199, webRoot, assets, getFinder, onAccessChanged }) {
-    Object.assign(this, { port, webRoot, assets, getFinder, onAccessChanged });
+  constructor({ port = 5199, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged }) {
+    Object.assign(this, { port, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged });
     this.webEnabled = false;
     this.mcpEnabled = false;
     this.token = secret();
@@ -209,7 +217,8 @@ export class LocalToolsServer {
     const prefix = this.sessionCookieName() + "=";
     const cookie = (request.headers.cookie || "").split(";").map(value => value.trim())
       .find(value => value.startsWith(prefix))?.slice(prefix.length);
-    return this.sessions.get(cookie) > Date.now();
+    const session = this.sessions.get(cookie);
+    return session?.expires > Date.now() ? session : null;
   }
 
   async pair(request, response) {
@@ -219,10 +228,10 @@ export class LocalToolsServer {
       throw fail(401, "连接已失效，请从桌面重新打开网页");
     }
     this.tickets.delete(ticket);
-    for (const [id, expiry] of this.sessions) if (expiry <= now) this.sessions.delete(id);
+    for (const [id, expiry] of this.sessions) if (expiry.expires <= now) this.sessions.delete(id);
     if (this.sessions.size >= 12) this.sessions.delete(this.sessions.keys().next().value);
     const id = secret();
-    this.sessions.set(id, now + SESSION_TTL);
+    this.sessions.set(id, { expires: now + SESSION_TTL, sources: new Set(), jobs: new Set() });
     response.setHeader("Set-Cookie", `${this.sessionCookieName()}=${id}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_TTL / 1000}`);
     json(response, 200, { paired: true });
   }
@@ -330,20 +339,59 @@ export class LocalToolsServer {
     if (!this.webEnabled) throw fail(404, "网页服务未开启");
     if (request.method === "POST" && request.headers.origin !== origin) throw fail(403, "访问来源无效");
     if (request.headers["sec-fetch-site"] === "cross-site") throw fail(403, "访问来源无效");
-    if (request.method === "GET" && ["/", "/index.html", "/local-web.js", "/local-web.css"].includes(url.pathname)) {
-      return sendStatic(response, this.webRoot, url.pathname.slice(1) || "index.html");
-    }
+    if (request.method === "GET" && this.webRoot && (
+      ["/", "/index.html", "/styles.css", "/historical-knowledge.js"].includes(url.pathname) ||
+      /^\/(js|assets|vendor|tutorials)\//.test(url.pathname)
+    )) return sendStatic(response, this.webRoot, decodeURIComponent(url.pathname.slice(1)) || "index.html");
     if (request.method === "POST" && url.pathname === "/api/pair") return this.pair(request, response);
-    if (!this.paired(request)) throw fail(401, "请从桌面打开本机网页");
+    const session = this.paired(request);
+    if (!session) throw fail(401, "请从桌面打开本机网页");
+    if (request.method === "GET" && url.pathname === "/api/detection-settings" && this.getDetectionSettings) {
+      return this.withCall("web", response, async signal => json(response, 200, {
+        result: await this.getDetectionSettings(signal),
+      }));
+    }
+    if (request.method === "POST" && url.pathname === "/api/show-desktop") {
+      const { finder } = await jsonBody(request, 1024);
+      await this.showDesktop?.(finder === true);
+      return json(response, 200, { result: null });
+    }
+    if (request.method === "GET" && url.pathname === "/api/assets/file") {
+      const sourceId = url.searchParams.get("sourceId");
+      if (!session.sources.has(sourceId)) throw fail(403, "请先在桌面选择该文件");
+      return this.withCall("web", response, async signal => {
+        const bytes = await this.assets.readBrowserFile(sourceId, url.searchParams.get("relativePath"), signal);
+        response.writeHead(200, {
+          "Content-Type": "application/octet-stream",
+          "Content-Security-Policy": "default-src 'none'; sandbox",
+          "Content-Disposition": "attachment",
+        });
+        response.end(bytes);
+      });
+    }
     if (request.method === "GET" && url.pathname === "/api/session") return json(response, 200, { paired: true });
     if (request.method === "POST" && ["/api/assets", "/api/finder"].includes(url.pathname)) {
       const body = await jsonBody(request);
       if (typeof body?.method !== "string") throw fail(400, "请求缺少操作名称");
       return this.withCall("web", response, async signal => {
         const args = body.args ?? {};
-        const result = url.pathname === "/api/assets"
-          ? await this.assets.invoke(body.method, args, { signal })
-          : await (await this.finder()).invokeLocal(body.method, args, { signal });
+        const method = body.method;
+        if (url.pathname === "/api/finder") {
+          return json(response, 200, { result: await (await this.finder()).invokeLocal(method, args, { signal }) });
+        }
+        if ((browserSourceMethods.has(method) || method === "list_sources" && args.sourceId !== undefined)
+          && !session.sources.has(args.sourceId)) {
+          throw fail(403, "请先在桌面选择该文件");
+        }
+        if (browserJobMethods.has(method) && !session.jobs.has(args.jobId)) throw fail(403, "任务不属于当前浏览器连接");
+        const result = await this.assets.invoke(method, args, { signal, browser: true });
+        if (method === "grant_sources") {
+          for (const source of result.sources) session.sources.add(source.sourceId);
+        }
+        if (browserSourceMethods.has(method)) session.jobs.add(result.jobId);
+        if (method === "list_sources" && Array.isArray(result.sources)) {
+          result.sources = result.sources.filter(source => session.sources.has(source.sourceId));
+        }
         json(response, 200, { result });
       });
     }

@@ -128,3 +128,7 @@ npm.cmd run test:local-image-search:index -- --source "E:\path\to\library" --mod
 - [v3.0.25 Release 与实际附件](https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/v3.0.25)
 - [v3.0.25 更新实现](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/updater-controller.mjs)
 - [v3.0.25 TAPD 数据目录](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/tapd-report-window.mjs)
+
+### 本机浏览器工作台
+
+在桌面打开「本机工具 → 在浏览器打开本机网页」。本机网页复用桌面的首页、命名和切图检测页面，快速找界面连接同一个 Finder 工作区。通过网页按钮选择来源或导出时，请在桌面软件中确认文件、位置和 AI 视觉命名。浏览器与桌面使用各自的页面会话。切图检测初次打开时沿用桌面配置，后续可在浏览器调整。翻译命名与未接通的原生功能可在桌面端使用。

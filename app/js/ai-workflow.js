@@ -98,6 +98,7 @@ async function runSelectedNaming() {
   await namingModeProviderSync.catch(() => false);
   const mode = els.namingModeSelect.value || "translate";
   try {
+    if (window.NgrBrowserWorkspace) return await window.NgrBrowserWorkspace.runNaming(mode);
     if (mode === "ai") return await runNaming();
     if (mode === "local") return await runLocalNaming();
     return await runTranslateNaming();
@@ -270,6 +271,7 @@ function setRunButtonLoading(isLoading, label = "") {
 }
 
 function stopNaming() {
+  void window.NgrBrowserWorkspace?.stopNaming();
   stopRequested = true;
   if (namingController) namingController.abort();
   els.stopNaming.disabled = true;
