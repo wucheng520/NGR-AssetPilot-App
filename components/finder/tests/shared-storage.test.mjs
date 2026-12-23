@@ -1,0 +1,58 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {fork} from 'node:child_process';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+async function host(root,t){
+  const child=fork('tests/shared-host.cjs',[root],{silent:true}),pending=new Map();let seq=0,stderr='';
+  child.stderr.on('data',b=>stderr+=b);
+  await new Promise((resolve,reject)=>{child.on('message',m=>{if(m.ready)resolve();else{const p=pending.get(m.id);pending.delete(m.id);m.error?p?.reject(Error(m.error)):p?.resolve(m.result);}});child.on('exit',c=>{if(c)reject(Error(stderr));});});
+  const call=(request,op='request')=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});child.send({id,request,op});});
+  t.after(async()=>{if(child.connected)await call({},'close');});
+  return call;
+}
+test('共享项目：隔离双进程、跨路径打开、并发修订、断连只读、恢复、访问隔离',async t=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'quick-nas-'));
+  // Keep failed fixtures as evidence; all paths are inside this test's dedicated temporary root.
+  const a=await host(path.join(root,'machine-a'),t),b=await host(path.join(root,'machine-b'),t),nas=path.join(root,'NAS');
+  const made=await a({method:'POST',url:'/api/storage/create',payload:{path:nas,name:'隔离共享项目'}});assert.equal(made.status,200,JSON.stringify(made));
+  const id=made.body.id,base='/api/projects/'+id;
+  const alias=path.join(root,'different-drive');await fs.symlink(nas,alias,'junction');
+  assert.equal((await b({method:'POST',url:'/api/storage/open',payload:{path:alias}})).status,200);
+  const save=(client,id,name,parents=[])=>client({method:'POST',url:base+'/rpc/catalogSave',payload:{payload:{id,kind:'folder',name,folderId:''},parents}});
+  assert.equal((await save(a,'folder-a','A电脑文件夹')).status,200);
+  assert.equal((await save(b,'folder-b','B电脑文件夹')).status,200);
+  await new Promise(r=>setTimeout(r,5400));
+  const rows=(await a({url:base+'/catalog'})).body.records;assert.equal(rows.filter(r=>r.payload.kind==='folder').length,2);
+  const heads=rows.find(r=>r.recordId==='folder-a').heads;
+  assert.equal((await save(b,'folder-a','B修改',heads)).status,200);
+  const stale=await save(a,'folder-a','A未保存草稿',heads);assert.notEqual(stale.status,200);assert.match(stale.body.error,/修改|更新/);
+  assert.notEqual((await a({method:'POST',url:base+'/rpc/catalogHistory',payload:{id:'folder-a'}})).status,200);
+  const newHeads=(await a({url:base+'/catalog'})).body.records.find(r=>r.recordId==='folder-a').heads;
+  assert.equal((await a({method:'POST',url:base+'/rpc/catalogSave',payload:{payload:{id:'folder-a',kind:'folder',name:'B修改',deleted:true},parents:newHeads}})).status,200);
+  const deleted=(await a({url:base+'/catalog'})).body.records.find(r=>r.recordId==='folder-a');assert.equal(deleted.payload.deleted,true);
+  assert.equal((await save(a,'folder-a','恢复文件夹',deleted.heads)).status,200);
+  const manifests=JSON.parse(await fs.readFile(path.join(nas,'library.json'),'utf8'));assert.equal(manifests.format,2);
+  await assert.rejects(new (require('../desktop/library.cjs').Library)(nas,path.join(root,'old-cache')).open(),/不支持/);
+  await fs.writeFile(path.join(nas,'catalog/revisions/incomplete.json'),'{}');
+  await fs.rename(nas,nas+'-offline');
+  await new Promise(r=>setTimeout(r,5400));
+  const offline=await a({url:base+'/storage'});assert.equal(offline.body.connected,false);assert.equal(offline.body.writable,false);
+  assert.equal((await a({url:base+'/catalog'})).body.records.filter(r=>r.payload.kind==='folder').length,2);
+  assert.notEqual((await save(a,'blocked','不可保存')).status,200);
+  assert.equal(await fs.stat(nas).catch(()=>null),null,'断连后不重新创建假项目目录');
+  await fs.rename(nas+'-offline',nas);await new Promise(r=>setTimeout(r,5400));
+  assert.equal((await a({url:base+'/storage'})).body.writable,true);
+  assert.equal((await save(a,'restored','恢复后可保存')).status,200);
+  assert.equal((await a({url:'/api/storage/browse',remoteAddress:'192.168.10.2'})).status,403);
+  assert.equal((await a({url:'/api/storage/browse',headers:{host:'untrusted.example'}})).status,403);
+  assert.equal((await a({url:base+'/catalog',remoteAddress:'192.168.10.2'})).status,403);
+  assert.equal((await a({method:'POST',url:base+'/shares',payload:{}})).status,400);
+  const ordinary=path.join(root,'ordinary');await fs.mkdir(ordinary);await fs.writeFile(path.join(ordinary,'untouched.txt'),'keep');
+  assert.notEqual((await a({method:'POST',url:'/api/storage/create',payload:{path:ordinary,name:'不可覆盖'}})).status,200);
+  assert.equal(await fs.readFile(path.join(ordinary,'untouched.txt'),'utf8'),'keep');
+  console.log('双进程测试目录:',root);
+});

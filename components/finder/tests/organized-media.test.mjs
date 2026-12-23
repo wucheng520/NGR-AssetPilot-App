@@ -1,0 +1,120 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { Catalog } from '../desktop/catalog.cjs';
+import { createLibrary } from '../desktop/library.cjs';
+
+test('new organized library resolves project originals after rename and keeps historic bytes', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'finder-organized-media-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'library');
+  const manifest = await createLibrary(root, 'Audit fixture', false, { organizedMedia: true });
+  assert.equal(manifest.mediaLayout, 'system-project');
+  const catalog = new Catalog(root);
+  const createFolder = (id, name, folderId = '') => catalog.save({ id, name, folderId, kind: 'folder' });
+  await createFolder('systemA','System A');
+  await createFolder('systemB','System B');
+  const project = await createFolder('projectA','Project A','systemA');
+  await createFolder('projectB','Project B','systemB');
+  const source = path.join(base,'image.png');
+  await fs.writeFile(source, 'same content');
+  const one = await catalog.importFile(source, 'projectA', 'audit');
+  const two = await catalog.importFile(source, 'projectB', 'audit');
+  assert.equal(one.file, two.file);
+  const original = catalog.filePath(one.file, one.folderId);
+  assert.notEqual(original, catalog.filePath(two.file, two.folderId));
+
+  const renamed = await catalog.save({ ...project.payload, name: 'New Project' }, [project.id]);
+  const newPath = catalog.filePath(one.file, one.folderId);
+  assert.equal(newPath, path.join(root, 'media', 'System A', 'New Project', one.file));
+  assert.equal(await fs.readFile(newPath, 'utf8'), 'same content');
+  await assert.rejects(fs.stat(original), { code: 'ENOENT' });
+  await assert.rejects(fs.stat(path.dirname(original)), { code: 'ENOENT' });
+  assert.equal(await fs.readFile(catalog.filePath(one.file), 'utf8'), 'same content');
+  await catalog.save({ ...renamed.payload, folderId: 'systemB' }, [renamed.id]);
+  assert.equal(catalog.filePath(one.file, one.folderId), path.join(root, 'media', 'System B', 'New Project', one.file));
+  assert.equal(await fs.readFile(catalog.filePath(two.file, two.folderId), 'utf8'), 'same content');
+  await assert.rejects(fs.stat(newPath), { code: 'ENOENT' });
+});
+
+test('a replacement using existing original bytes is placed in the current project', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'finder-restore-original-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'library');
+  await createLibrary(root, 'History fixture', false, { organizedMedia: true });
+  const catalog = new Catalog(root);
+  await catalog.save({ id: 'a', name: 'System A', kind: 'folder' });
+  await catalog.save({ id: 'b', name: 'System B', kind: 'folder' });
+  const project = await catalog.save({ id: 'project', name: 'Project', kind: 'folder', folderId: 'a' });
+  const source = path.join(base, 'image.png');
+  await fs.writeFile(source, 'original');
+  const asset = await catalog.importFile(source, 'project', 'audit');
+  const original = catalog.snapshot.records.find(row => row.recordId === asset.id);
+  await fs.writeFile(source, 'replacement');
+  const replacement = await catalog.importFile(source, 'project', 'audit', false);
+  await catalog.save({ ...asset, file: replacement.file, size: replacement.size }, original.heads);
+  await catalog.save({ ...project.payload, folderId: 'b' }, [project.id]);
+
+  const current = catalog.snapshot.records.find(row => row.recordId === asset.id);
+  const restored = await catalog.save({ ...current.payload, file: asset.file, size: asset.size }, current.heads);
+  const expected = path.join(root, 'media', 'System B', 'Project', asset.file);
+  assert.equal(catalog.filePath(restored.payload.file, restored.payload.folderId), expected);
+  assert.equal(await fs.readFile(expected, 'utf8'), 'original');
+  assert.equal(await fs.readFile(path.join(root, 'media', 'System A', 'Project', asset.file), 'utf8'), 'original');
+
+  let scans = 0;
+  const scan = catalog.scan.bind(catalog);
+  catalog.scan = async () => { scans++; return scan(); };
+  const entries = await catalog.imageEntries({ refresh: false });
+  assert.equal(entries.find(entry => entry.recordId === asset.id).path, expected);
+  assert.equal(scans, 0);
+});
+
+test('moving one of two records with the same bytes leaves the other record in place', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'finder-shared-media-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'library');
+  await createLibrary(root, 'Shared media', false, { organizedMedia: true });
+  const catalog = new Catalog(root);
+  await catalog.save({ id: 'system', name: 'System', kind: 'folder' });
+  await catalog.save({ id: 'first', name: 'First', kind: 'folder', folderId: 'system' });
+  await catalog.save({ id: 'second', name: 'Second', kind: 'folder', folderId: 'system' });
+  const source = path.join(base, 'image.png');
+  await fs.writeFile(source, 'shared content');
+  const one = await catalog.importFile(source, 'first', 'audit');
+  const two = await catalog.importFile(source, 'first', 'audit');
+  const firstPath = catalog.filePath(two.file, two.folderId);
+  await catalog.save({ ...one, folderId: 'second' }, [catalog.snapshot.records.find(row=>row.recordId===one.id).revisionId]);
+  const secondPath = catalog.filePath(one.file, 'second');
+  assert.notEqual(firstPath, secondPath);
+  assert.equal(await fs.readFile(firstPath, 'utf8'), 'shared content');
+  assert.equal(await fs.readFile(secondPath, 'utf8'), 'shared content');
+  await catalog.save({ ...two, folderId: 'second' }, [catalog.snapshot.records.find(row=>row.recordId===two.id).revisionId]);
+  await assert.rejects(fs.stat(firstPath), { code: 'ENOENT' });
+  assert.ok((await fs.stat(path.dirname(firstPath))).isDirectory());
+  assert.equal(await fs.readFile(secondPath, 'utf8'), 'shared content');
+});
+
+test('a failed move publication keeps the source and a retry completes the move', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'finder-failed-move-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'library');
+  await createLibrary(root, 'Move recovery', false, { organizedMedia: true });
+  const catalog = new Catalog(root);
+  await catalog.save({ id: 'system', name: 'System', kind: 'folder' });
+  const project = await catalog.save({ id: 'project', name: 'Project', kind: 'folder', folderId: 'system' });
+  const source = path.join(base, 'image.png');
+  await fs.writeFile(source, 'recoverable content');
+  const asset = await catalog.importFile(source, 'project', 'audit');
+  const oldPath = catalog.filePath(asset.file, asset.folderId);
+  catalog.publish = async () => { throw Error('simulated sync write failure'); };
+  const next = { ...project.payload, name: 'Moved' };
+  await assert.rejects(catalog.save(next, [project.id]), /simulated sync write failure/);
+  assert.equal(await fs.readFile(oldPath, 'utf8'), 'recoverable content');
+  delete catalog.publish;
+  await catalog.save(next, [project.id]);
+  await assert.rejects(fs.stat(oldPath), { code: 'ENOENT' });
+  assert.equal(await fs.readFile(catalog.filePath(asset.file, asset.folderId), 'utf8'), 'recoverable content');
+});

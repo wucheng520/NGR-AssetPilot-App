@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable MD013 -->
 
-> **核对范围（2026-11-26）**。AI资源领航主干源码 v3.0.29，内置 Finder 组件的来源与产物哈希见 [组件锁](../build/finder-builtin.lock.json)。下面描述主干实现。公开下载的安装包以各 Release 为准。
+> **核对范围（2026-11-26）**。AI资源领航主干源码 v3.0.29，内置 Finder 源码位于 [components/finder](../components/finder)。下面描述主干实现。公开下载的安装包以各 Release 为准。
 
 本文记录桌面产品的模块、数据流、存储与网络边界。普通用户的安装和操作步骤见[使用教程](NGRAI辅助UI切图命名工具-使用教程脚本与图文教程.md)；开发者应先取得对应版本源码，再参照[桌面开发说明](../README-DESKTOP.md)。
 
@@ -167,7 +167,7 @@ v3.0.24 正式发布仅提供 Windows x64 Setup；portable 是内部构建选项
 
 ### 7. 内置快速找界面与离线 AI 组件
 
-宿主以 [组件锁](../build/finder-builtin.lock.json) 固定 Finder 私有源码提交、版本、`hostApi`、内置 ASAR 体积及 SHA-256。启动时由宿主校验并优先加载内置工作台，复用宿主 Electron、独立 session、设置与缓存。旧版单独导入的工作台仍保留，内置组件缺席时由兼容入口加载。
+主仓构建 Finder ASAR，并在宿主 ASAR 内保存组件版本、`hostApi`、文件大小及 SHA-256。启动时由宿主校验并优先加载内置工作台，复用宿主 Electron、独立 session、设置与缓存。旧版单独导入的工作台仍保留，内置组件缺席时由兼容入口加载。
 
 基础包只附带工作台程序。宿主的统一离线 AI ZIP 由「快速找界面 → 设置与本地 AI → AI 搜图与媒体 → 导入 ZIP」进入，包含 Finder RTX 模型、推理环境、FFmpeg，以及宿主离线中译英模型与 ONNX 运行库。导入校验固定清单、大小和哈希，逐组件安装到本机。已通过空白隔离配置的一次导入、RTX 加载和离线中译英验证。宿主本地搜图的 ONNX **模型权重**仍走原有模型管理。
 
@@ -195,7 +195,7 @@ Finder 的 `sharedInference` 由宿主的本地搜图索引进程和查询进程
 | TAPD 报表与设置 | `%APPDATA%\TAPD月报工具/reports.sqlite` | 正常运行可能被三种宿主身份共用；由 TAPD 模块管理 |
 | TAPD 登录状态 | `%APPDATA%\TAPD月报工具/tapd-browser/` | 专用 Chrome 资料；不进入命名工作区备份 |
 | TAPD 图片和视频 | 用户选择的媒体导出目录 | 保持目录可用；月报只嵌入当前范围的已提取图片 |
-| 快速找界面安装载荷 | 内置 `resources/finder-builtin/`；旧版手工扩展使用 `%APPDATA%\NGR\extensions\quick-interface-finder/` | 内置版本由宿主组件锁决定；旧版手工扩展的指针和校验记录独立于业务资料 |
+| 快速找界面安装载荷 | 内置 `resources/finder-builtin/`；旧版手工扩展使用 `%APPDATA%\NGR\extensions\quick-interface-finder/` | 内置版本由同一宿主提交内的 Finder 源码决定；旧版手工扩展的指针和校验记录独立于业务资料 |
 | 快速找界面资料与缓存 | 各宿主 `userData/extensions-data/`、`extensions-cache/` | 独立管理，不包含在命名工作区 `.ngrap` 中 |
 
 工作区迁移是命名工作区的数据迁移，不是整台电脑或全部模块的镜像。浏览器兼容模式使用其当前 origin 的 localStorage / IndexedDB，与 Electron 桌面数据不自动互通。更换电脑或清理数据前，应分别处理命名工作区、搜图源库与模型、TAPD 资料及扩展项目。

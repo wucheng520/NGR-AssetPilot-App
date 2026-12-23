@@ -1,0 +1,8 @@
+{
+  "name": "Chinese-CLIP + DINOv2 · RTX FP32",
+  "repository": "wucheng520/NGR-AssetPilot-App",
+  "url": "https://github.com/wucheng520/NGR-AssetPilot-App/releases/download/finder-models-rtx-1/quick-interface-models-rtx-1.zip",
+  "bytes": 774538435,
+  "sha256": "7c637bd28fa065a5d8367227de72418881916a181e72da2c01f8e69db8263c3d",
+  "runtimeVersion": "1.7.1.116"
+}

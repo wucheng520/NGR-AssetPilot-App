@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - trunk
       - "codex/**"
 
 permissions:
@@ -29,6 +30,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            components/finder/package-lock.json
       - name: Prepare project-local directories
         shell: pwsh
         run: New-Item -ItemType Directory -Force .local/cache/npm,.local/cache/electron,.local/cache/electron-builder,.local/cache/ms-playwright,.local/tmp,.local/logs | Out-Null
@@ -38,6 +42,14 @@ jobs:
         run: |
           npm run env:check
           npm test
+      - name: Install Finder dependencies
+        working-directory: components/finder
+        run: npm ci
+      - name: Test Finder source
+        working-directory: components/finder
+        run: node --test tests/local-entry.test.mjs tests/base-package.test.mjs tests/finder-runtime.test.mjs
+      - name: Build Finder component
+        run: node scripts/prepare-builtin-finder.mjs
       - name: Install website dependencies
         working-directory: website
         run: npm ci

@@ -3,7 +3,7 @@ import { bundledFinderComponentRoot } from "../services/bundled-finder-component
 import electronLog from "electron-log/main.js";
 import { appendFileSync, cpSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { APP_URL } from "../shared/constants.mjs";
 import { DesktopError, errorCodeOnly } from "../shared/core.mjs";
 import { BackupFileService } from "../services/backup-files.mjs";
@@ -240,9 +240,12 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const bundledFinderRoot = app.isPackaged
     ? path.join(process.resourcesPath, "finder-builtin")
     : path.join(app.getAppPath(), ".local", "build", "finder-builtin");
-  const bundledFinderLock = await import("../../build/finder-builtin.lock.json", { with: { type: "json" } })
+  const bundledFinderManifest = app.isPackaged
+    ? new URL("../../build/finder-builtin.component.json", import.meta.url)
+    : pathToFileURL(path.join(bundledFinderRoot, "component.json"));
+  const bundledFinderLock = await import(bundledFinderManifest, { with: { type: "json" } })
     .then(module => module.default)
-    .catch(error => { if (error.code !== "ERR_MODULE_NOT_FOUND") throw error; });
+    .catch(error => { if (app.isPackaged || error.code !== "ERR_MODULE_NOT_FOUND") throw error; });
   const finderExtension = new InterfaceFinderExtension({
     componentRoot: app.isPackaged ? bundledFinderComponentRoot(userDataPath, process.resourcesPath) : e2eUserDataPath ? path.join(userDataPath, "finder-component-test") : undefined,
     bundledFinder: app.isPackaged || existsSync(path.join(bundledFinderRoot, "resources", "app.asar"))
@@ -314,7 +317,16 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const localAssetRpc = createLocalAssetRendererRpc({ getWindow: () => mainWindow });
   const localAssets = createLocalAssetTools({ dialog, getWindow: () => mainWindow, runRenderer: localAssetRpc.run });
   const localTools = new LocalToolsServer({
-    webRoot: path.join(appRoot, "local-web"),
+    webRoot: appRoot,
+    mcpSettingsStore: new CredentialStore({ safeStorage, userDataPath, fileName: "mcp-connection.v2.json" }),
+    getDetectionSettings: signal => localAssetRpc.run("browser_detection_settings", {}, { signal }),
+    showDesktop: async finder => {
+      if (finder) return finderExtension.open();
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    },
     assets: localAssets,
     getFinder: () => finderExtension.getLocalRuntime(),
     onAccessChanged: async state => {
@@ -348,8 +360,9 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
           break;
         case "copyUrl": clipboard.writeText(localTools.status().mcpUrl); break;
         case "copyToken": clipboard.writeText(localTools.getToken()); break;
+        case "copyMcpConfig": clipboard.writeText(localTools.mcpConfig()); break;
         case "copyMcpGuide": clipboard.writeText(await localTools.mcpGuide()); break;
-        case "rotateToken": localTools.rotateToken(); break;
+        case "rotateToken": await localTools.rotateToken(); break;
         default: throw new DesktopError("LOCAL_TOOLS_ACTION_INVALID", "未知的本机服务操作");
       }
       return localTools.status();
@@ -363,7 +376,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     localAssetRpc.dispose();
     await Promise.allSettled([localAssets.dispose(), finderExtension.dispose()]);
   });
-  await localTools.setEnabled("mcp", true).catch(error => {
+  await localTools.restoreMcpSettings().catch(error => {
     runtimeLogger.warn("mcp-start-failed", { code: errorCodeOnly(error) });
   });
   const keepAwake = new KeepAwakeService({ userDataPath, powerSaveBlocker: electron.powerSaveBlocker, powerMonitor: electron.powerMonitor });

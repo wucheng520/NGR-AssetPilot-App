@@ -94,6 +94,7 @@ export class LocalImageSearchController {
     this.thumbnailActive = 0;
     this.thumbnailWaiters = [];
     this.thumbnailDisposed = false;
+    this.sharedRtxProbeAt = 0;
     this.builtinManagers = new Map(BUILTIN_MODEL_CATALOG.map((entry) => [
       entry.id,
       new LocalModelManager({
@@ -142,6 +143,22 @@ export class LocalImageSearchController {
     }, { gpuCompatibility: { status: "compatible" } });
     await this.setActiveModel({ modelId: id });
     return id;
+  }
+
+  async syncSharedRtxModel() {
+    const registered = this.storage.listModels().find((model) => model.manifest?.sharedRtx);
+    if (registered) {
+      await this.inspectRegisteredModel(registered, { force: true });
+      return;
+    }
+    if (typeof this.sharedInference !== "function") return;
+    if (Date.now() - this.sharedRtxProbeAt < 30_000) return;
+    this.sharedRtxProbeAt = Date.now();
+    try {
+      await this.activateSharedRtx();
+    } catch {
+      // An older or uninstalled Finder must not block the regular ONNX models.
+    }
   }
 
   async inspectRegisteredModel(model, { force = false } = {}) {
@@ -266,6 +283,7 @@ export class LocalImageSearchController {
 
   async listModels() {
     await Promise.all([...this.builtinManagers.keys()].map((modelId) => this.getModelStatus({ modelId })));
+    await this.syncSharedRtxModel();
     const activeModel = this.storage.getModel(this.storage.getActiveModelId());
     if (activeModel && !activeModel.builtin) {
       await this.inspectRegisteredModel(activeModel, { force: true });

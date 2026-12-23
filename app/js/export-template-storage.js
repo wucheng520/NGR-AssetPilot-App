@@ -35,6 +35,11 @@ async function exportRenamedFiles() {
       return;
     }
 
+    if (window.NgrBrowserWorkspace) {
+      await window.NgrBrowserWorkspace.exportCopies();
+      return;
+    }
+
     if (window.NgrDesktopBridge?.hasCapability("files.selectExportDirectory")
       && window.NgrDesktopBridge?.hasCapability("files.writeFile")) {
       const projectCount = await exportAssetsToDesktopProjectFolders();

@@ -1,0 +1,10 @@
+.app-logo {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+.seek-rail > .app-logo {
+  margin-bottom: 6px;
+}

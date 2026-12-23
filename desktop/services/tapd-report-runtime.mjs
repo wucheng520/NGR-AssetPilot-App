@@ -2134,6 +2134,20 @@ var TapdCollector = class {
     await page.locator(".el-loading-mask:visible").first().waitFor({ state: "hidden", timeout: 15e3 }).catch(() => {
     });
   }
+  async setFilterOpen(page, open3) {
+    const body = page.locator(".tapd-filter__body");
+    if (await body.isVisible() === open3) return;
+    const toggle = page.locator(".list-item__filter");
+    try {
+      await toggle.click({ timeout: 2e3 });
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== "TimeoutError") throw error;
+      if (await body.isVisible() !== open3) {
+        await toggle.dispatchEvent("click");
+      }
+    }
+    await body.waitFor({ state: open3 ? "visible" : "hidden", timeout: 5e3 });
+  }
   async authenticatedPage() {
     const page = await this.browser();
     if (/\/ptlogin\/|\/login(?:[/?]|$)/i.test(page.url())) {
@@ -2217,8 +2231,7 @@ var TapdCollector = class {
       await page.locator(".worktable-tab-left:not(.new-tab-left)").click();
       await this.settle(page);
     }
-    if (!await page.locator(".tapd-filter__body").isVisible())
-      await page.locator(".list-item__filter").click();
+    await this.setFilterOpen(page, true);
     const keyword = page.locator(".tapd-filter-item--keyword input");
     if (await keyword.count() && await keyword.inputValue()) {
       await keyword.fill("");
@@ -2237,8 +2250,7 @@ var TapdCollector = class {
       await active.nth(index).locator(".close-field").click();
       await this.settle(page);
     }
-    if (await page.locator(".tapd-filter__body").isVisible())
-      await page.locator(".list-item__filter").click();
+    await this.setFilterOpen(page, false);
     await this.settle(page);
   }
   async enrichFixBranches(capture) {

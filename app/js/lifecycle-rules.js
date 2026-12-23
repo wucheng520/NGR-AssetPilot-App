@@ -73,7 +73,12 @@ function initializeSettingsNavigation() {
       button.type = "button";
       button.dataset.settingsView = target;
       button.textContent = label;
-      button.addEventListener("click", () => showView(target));
+      button.addEventListener("click", () => {
+        if (currentViewName === target) return;
+        showView(target);
+        window.scrollTo(0, 0);
+        els.views[target].querySelector('.settings-tabs [aria-current="page"]')?.focus({ preventScroll: true });
+      });
       navigation.appendChild(button);
     }
     view.prepend(navigation);
@@ -321,6 +326,7 @@ function showView(name) {
     rules: "配置项目命名规则、知识库和方案模板；API 服务在独立页签管理。",
     work: "填写当前界面工程名，上传切图后可在每张图片旁边直接改名。",
     detect: "上传切图文件夹，按项目组规则检测分辨率是否符合规范。",
+    browserFinder: "快速找界面",
     figmaAiSkill: "复制提示词，在 Figma AI 中使用。",
     figmaPromptTutorial: "Figma AI 拼接与命名教程",
     detectionSettings: "单独配置 UI 切图检测项目组和分辨率参数。",

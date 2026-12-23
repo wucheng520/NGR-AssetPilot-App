@@ -9,10 +9,10 @@ export async function checkExtensions({fetchImpl = fetch, manifestPath = path.jo
   for (const extension of manifest.extensions) {
     let publishedVersion = null, checkState = "unchecked", message;
     try {
-      const response = await fetchImpl(`https://api.github.com/repos/${extension.repository}/releases/latest`, {headers:{Accept:"application/vnd.github+json", "User-Agent":"NGR-AssetPilot-Extension-Check"}, signal:AbortSignal.timeout(7000)});
+      const response = await fetchImpl(`https://api.github.com/repos/${extension.repository}/releases/${extension.releaseTag ? "tags/" + encodeURIComponent(extension.releaseTag) : "latest"}`, {headers:{Accept:"application/vnd.github+json", "User-Agent":"NGR-AssetPilot-Extension-Check"}, signal:AbortSignal.timeout(7000)});
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const release = await response.json();
-      publishedVersion = String(release.tag_name || "").replace(/^v/, "");
+      publishedVersion = String(release.tag_name || "").replace(/^(?:finder-)?v/, "");
       if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(publishedVersion)) throw new Error("公开版本格式无效");
       checkState = "checked";
       message = !extension.verifiedVersion ? "尚未完成兼容验证，请验证后更新扩展清单" : publishedVersion === extension.verifiedVersion ? "沿用已验证扩展版本" : "公开版本与已验证版本不同，请检查扩展版本更新及兼容验证";

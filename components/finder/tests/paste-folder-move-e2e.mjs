@@ -1,0 +1,55 @@
+import {_electron as electron,expect} from '@playwright/test';
+import {createRequire} from 'node:module';
+import fs from 'node:fs/promises';import path from 'node:path';import os from 'node:os';import assert from 'node:assert/strict';
+const require=createRequire(import.meta.url),{createApp}=require('../server/app.cjs');
+const runtimeRoot=path.resolve(process.env.QUICK_TEST_RUNTIME_ROOT||'.');
+const resourcesRoot=path.resolve(process.env.QUICK_TEST_RESOURCES||'.local/extension-build-0.7.0/win-unpacked/resources');
+const root=await fs.mkdtemp(path.join(os.tmpdir(),'qif-paste-move-'));
+const env={...process.env,QUICK_UI_USER_DATA:path.join(root,'profile')};delete env.ELECTRON_RUN_AS_NODE;
+const harness=path.join(root,'harness.cjs');await fs.writeFile(harness,`const {app,protocol}=require('electron');const {createFinderRuntime,registerFinderScheme}=require(${JSON.stringify(path.join(runtimeRoot,'desktop/main.cjs'))});app.setPath('userData',${JSON.stringify(path.join(root,'profile'))});registerFinderScheme(protocol);app.whenReady().then(async()=>{global.runtime=createFinderRuntime({root:${JSON.stringify(runtimeRoot)},resourcesRoot:${JSON.stringify(resourcesRoot)},profileRoot:${JSON.stringify(path.join(root,'profile'))},hosted:true});await runtime.start();});`);
+const app=await electron.launch({executablePath:require('electron'),args:[harness],env,timeout:120000});
+try{
+const page=await app.firstWindow();await page.waitForFunction(()=>!!window.quickUI);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const project=path.join(root,'project');await fs.mkdir(project);
+await app.evaluate(({dialog},project)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[project]});},project);
+await page.evaluate(()=>window.quickUI.createLibrary({name:'隔离验证'}));
+for(const f of [{id:'a',name:'源文件夹'},{id:'b',name:'目标文件夹'},{id:'c',name:'子文件夹',folderId:'a'}])await page.evaluate(f=>window.quickUI.catalogSave({payload:{kind:'folder',...f},parents:[]}),f);
+await page.reload();await page.locator('.dossier-view').waitFor();
+const records=()=>page.evaluate(async()=> (await window.quickUI.catalogList()).records);
+const png=[...await require('sharp')({create:{width:60,height:40,channels:3,background:'#108080'}}).png().toBuffer()];
+const slot=page.getByRole('group',{name:'图片附件：源文件夹',exact:true});await slot.click();
+await slot.evaluate((el,bytes)=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(bytes)],'粘贴截图.png',{type:'image/png'}));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));},png);
+await expect.poll(async()=> (await records()).some(r=>r.payload.name==='粘贴截图.png'&&r.payload.folderId==='a')).toBe(true);
+await expect(page.locator('.seek-query img')).toHaveCount(0);
+await expect(page.getByRole('group',{name:'图片附件：源文件夹',exact:true})).toBeFocused();
+const row=page.locator('tr[data-folder-id="a"]');await expect(row.locator('.dossier-attachment-thumb')).toHaveCount(1);const height=(await row.boundingBox()).height;
+await expect(page.locator('.seek-tree-row').filter({hasText:'源文件夹'}).first()).toHaveAttribute('draggable','true');
+await slot.evaluate((el,bytes)=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(bytes)],'第二张.png',{type:'image/png'}));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));},png);
+await expect.poll(async()=> (await records()).filter(r=>r.payload.kind==='asset'&&r.payload.folderId==='a').length).toBe(2);
+await expect(row.locator('.dossier-attachment-thumb')).toHaveCount(2);
+assert.ok(Math.abs((await row.boundingBox()).height-height)<1,'adding pictures must not grow row');
+await row.locator('.dossier-attachment-thumb').first().click();const album=page.getByRole('dialog',{name:'源文件夹 · 图片画册',exact:true});await expect(album).toBeVisible();await fs.mkdir('artifacts/paste-folder-move',{recursive:true});await page.screenshot({path:'artifacts/paste-folder-move/album.png'});await expect(album.locator('.dossier-album-thumbnails button')).toHaveCount(2);await album.getByRole('button',{name:'下一张',exact:true}).click();await expect(album.locator('header')).toContainText('2 / 2');await album.press('Escape');await expect(album).toHaveCount(0);await expect(slot).toBeFocused();
+await expect(page.locator('.seek-tree-row').filter({hasText:'源文件夹'}).first()).toHaveAttribute('draggable','true');
+await slot.locator('input[type=file]').setInputFiles([{name:'批量一.png',mimeType:'image/png',buffer:Buffer.from(png)},{name:'批量二.png',mimeType:'image/png',buffer:Buffer.from(png)}]);await expect(row.locator('.dossier-attachment-thumb')).toHaveCount(4);assert.ok(Math.abs((await row.boundingBox()).height-height)<1);
+assert.equal(await page.locator('th[data-column="images"]').count(),1);assert.equal(await page.locator('th[data-column^="image-"]').count(),0);
+
+const drop=async(id,target)=>{const dt=await page.evaluateHandle(id=>{const d=new DataTransfer();d.setData('application/x-quick-folder',id);return d;},id);await target.dispatchEvent('drop',{dataTransfer:dt});};
+await expect(page.locator('.seek-tree-row').filter({hasText:'源文件夹'}).first()).toHaveAttribute('draggable','true');
+let confirmations=0;page.on('dialog',async d=>{confirmations++;await d.accept();});
+await drop('a',page.locator('.seek-tree-row').filter({hasText:'目标文件夹'}).first());
+await expect.poll(async()=> (await records()).find(r=>r.recordId==='a').payload.folderId).toBe('b');assert.equal(confirmations,2);
+await expect(page.locator('.seek-tree-row').filter({hasText:'源文件夹'}).first()).toHaveAttribute('draggable','true');await drop('a',page.locator('.seek-root'));await expect.poll(async()=> (await records()).find(r=>r.recordId==='a').payload.folderId).toBe('');assert.equal(confirmations,4);
+const a=(await records()).find(r=>r.recordId==='a');const cycle=await page.evaluate(async a=>{try{await window.quickUI.catalogSave({payload:{...a.payload,folderId:'c'},parents:a.heads});return '';}catch(e){return e.message;}},a);assert.match(cycle,/自身或子文件夹/);
+await expect(page.locator('.seek-rail')).toHaveCount(0);await page.locator('#seek-search').focus();await expect(page.locator('#seek-search')).toBeFocused();
+assert.equal(await page.locator('.seek-file-tools button').count(),1);await expect(page.locator('.seek-file-tools button')).toHaveAttribute('title','刷新');
+
+await expect(page.getByRole('navigation',{name:'工作表分类',exact:true})).toBeVisible();
+await page.getByRole('tab',{name:'目标文件夹',exact:true}).click();await expect(page.locator('.seek-current-folder')).toContainText('目标文件夹');
+await page.getByLabel('跳转分类',{exact:true}).selectOption('c');await expect(page.locator('.seek-current-folder')).toContainText('子文件夹');
+await page.getByRole('tab',{name:'全部资料',exact:true}).click();await expect(page.locator('.seek-current-folder')).toContainText('全部素材');
+assert.equal(await page.locator('th[data-column="rowNumber"]').count(),1);await expect(page.locator('th[data-column="name"]')).toContainText('A');
+await expect(page.getByRole('navigation',{name:'工作表分类',exact:true})).toBeInViewport();
+await page.screenshot({path:'artifacts/paste-folder-move/sheet-tabs.png'});
+await page.setViewportSize({width:1024,height:768});await expect(page.getByRole('navigation',{name:'工作表分类',exact:true})).toBeInViewport();await page.getByRole('tab',{name:'目标文件夹',exact:true}).click();await expect(page.locator('.seek-current-folder')).toContainText('目标文件夹');await page.screenshot({path:'artifacts/paste-folder-move/sheet-tabs-small.png'});
+assert.deepEqual(errors,[]);await fs.mkdir('artifacts/paste-folder-move',{recursive:true});await page.screenshot({path:'artifacts/paste-folder-move/result.png'});await fs.writeFile('artifacts/paste-folder-move/result.json',JSON.stringify({sheetCategoryTabs:true,nestedCategoryJump:true,rowColumnLabels:true,smallWindowTabs:true,attachmentAlbum:true,continuousPaste:true,fixedRowHeight:true,mergedImageColumn:true,pasteToCorrectFolder:true,noImageSearch:true,doubleConfirmation:true,moveToRoot:true,cycleRejected:true,errors,isolatedRoot:root},null,2));console.log('PASS paste, move, double confirmation, root, cycle');
+}finally{await app.evaluate(({app})=>app.exit(0)).catch(()=>{});await app.close().catch(()=>{});}

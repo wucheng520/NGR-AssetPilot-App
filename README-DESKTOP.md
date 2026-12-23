@@ -113,7 +113,7 @@ npm.cmd run build:test
 
 正式版生成 Windows x64 Setup；开发版和测试版另外生成 portable x64 EXE。发布流程还生成 SHA-256、SBOM、构建清单和更新元数据，并检查扩展版本。产物包含 `LICENSE` 和 `THIRD-PARTY-NOTICES.md`，不内置用户 API 凭据。
 
-构建前，准备与 [组件锁](build/finder-builtin.lock.json) 匹配的 Finder 基础组件，运行 `node scripts/stage-builtin-finder.mjs "<Finder 基础组件目录>"`。云端工作流从 Finder 私有仓库检出组件锁的 `artifactCommit`，比对其中 `component.json` 的源码提交、字节数和 SHA-256，再校验实际 ASAR。公开仓库的发布环境用只读部署密钥 `NGR_FINDER_READ_KEY` 获取组件。测试包由私有 Finder 仓库手动启动同一套正式构建，输入宿主主干完整提交号，并在该次私有 Actions 运行下载产物。手动运行用于构建和验收；推送符合规则的版本 tag 会触发公开 Release，应仅在明确准备发布时执行。发布前同步 `package.json`、相关版本信息与 `docs/releases/v<版本号>.md`；工作流实际读取该 Markdown 并追加扩展版本检查结果。源码测试通过不能替代安装器、自动更新和打包资源验收。
+快速找界面源码位于 [components/finder](components/finder)。使用 Node.js 24 执行 `npm ci --prefix components/finder` 安装锁定依赖。运行 `node scripts/prepare-builtin-finder.mjs` 后，`npm start` 会加载本机生成的 Finder。正式、开发和测试包在打包时从同一提交构建 Finder，并在宿主 ASAR 内写入组件版本、字节数与 SHA-256。GitHub 上可手动运行 Desktop Production Release 验证构建。推送符合规则的版本 tag 会上传安装包并触发公开 Release。发布前同步 `package.json` 和 `docs/releases/v<版本号>.md`。
 
 需要测量图库分析性能时，可使用独立测试库：
 
@@ -128,3 +128,12 @@ npm.cmd run test:local-image-search:index -- --source "E:\path\to\library" --mod
 - [v3.0.25 Release 与实际附件](https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/v3.0.25)
 - [v3.0.25 更新实现](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/updater-controller.mjs)
 - [v3.0.25 TAPD 数据目录](https://github.com/wucheng520/NGR-AssetPilot-App/blob/v3.0.25/desktop/services/tapd-report-window.mjs)
+
+### 本机浏览器工作台
+
+在桌面打开「本机工具 → 在浏览器打开本机网页」。本机网页复用桌面的首页、命名和切图检测页面，快速找界面连接同一个 Finder 工作区。通过网页按钮选择来源或导出时，请在桌面软件中确认文件、位置和 AI 视觉命名。浏览器与桌面使用各自的页面会话。切图检测初次打开时沿用桌面配置，后续可在浏览器调整。翻译命名与未接通的原生功能可在桌面端使用。
+
+
+### 本机 MCP 接入
+
+在「本机工具」开启 MCP，在 AI 客户端添加 Streamable HTTP 服务。可填写显示的地址并配置 Bearer 令牌，或复制 JSON 模板后替换令牌占位符。地址默认是 `http://127.0.0.1:5199/mcp`，端口占用时使用窗口显示的实际地址。开关、端口和令牌按桌面版本保存，令牌使用系统凭据保护。需要撤销当前客户端授权时点击「重置令牌」。本机浏览器从同一面板单独打开。

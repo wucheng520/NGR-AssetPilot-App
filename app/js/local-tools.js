@@ -19,9 +19,10 @@
     mcp.checked = state?.mcpEnabled === true;
     get("McpConnect").hidden = !mcp.checked;
     get("McpUrl").textContent = state?.mcpUrl ?? "";
+    get("AddressChanged").hidden = !state?.addressChanged;
     mcp.disabled = busy || !state;
-    for (const name of ["CopyGuide", "CopyUrl", "CopyToken", "Rotate"]) {
-      get(name).disabled = busy;
+    for (const name of ["CopyConfig", "CopyGuide", "CopyUrl", "CopyToken", "Rotate"]) {
+      get(name).disabled = busy || !mcp.checked;
     }
     open.disabled = busy;
   }
@@ -51,6 +52,7 @@
   get("Close").addEventListener("click", () => dialog.close());
   mcp.addEventListener("change", () => void request("set", { feature: "mcp", enabled: mcp.checked }));
   open.addEventListener("click", () => void request("openBrowser"));
+  get("CopyConfig").addEventListener("click", () => void request("copyMcpConfig", {}, "连接配置已复制，请填入令牌"));
   get("CopyGuide").addEventListener("click", () => void request("copyMcpGuide", {}, "调用说明已复制"));
   get("CopyUrl").addEventListener("click", () => void request("copyUrl", {}, "地址已复制"));
   get("CopyToken").addEventListener("click", () => void request("copyToken", {}, "令牌已复制"));

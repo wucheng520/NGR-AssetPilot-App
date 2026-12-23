@@ -95,6 +95,23 @@ test("q4f16 是新安装推荐模型，旧量化模型作为独立兼容项保�
   await controller.dispose();
 }));
 
+test("本地搜图会登记已安装的快速找界面共享 RTX 模型", async () => withTempDirectory(async (root) => {
+  const fingerprint = "a".repeat(64);
+  const controller = new LocalImageSearchController({
+    userDataPath: path.join(root, "appdata"),
+    dialog: {}, shell: {}, netFetch: fetch, getWindow: () => null,
+    sharedInference: async (request) => request === "status"
+      ? { device: "cuda", fingerprint }
+      : null,
+  });
+  const result = await controller.listModels();
+  const shared = result.models.find((model) => model.sharedRtx);
+  assert.equal(shared?.id, `finder-rtx-${fingerprint.slice(0, 24)}`);
+  assert.equal(result.activeModelId, shared.id);
+  assert.equal(shared.ready, true);
+  await controller.dispose();
+}));
+
 test("本地搜图库使用 WAL，删除索引不会删除中文原图目录", async () => withTempDirectory(async (root) => {
   const source = path.join(root, "中文图库");
   await mkdir(source);

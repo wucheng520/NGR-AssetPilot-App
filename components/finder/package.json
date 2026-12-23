@@ -1,0 +1,106 @@
+{
+  "name": "quick-interface-finder",
+  "version": "0.7.8",
+  "private": true,
+  "description": "快速找界面 · 游戏系统资料与本地视觉搜索",
+  "author": "Quick Interface Finder",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "package": "npm run build && electron-builder --win dir",
+    "demo": "python scripts/generate_demo.py",
+    "models:download": "python scripts/download_models.py",
+    "worker:package": "python scripts/package_rtx_worker.py --output .local/rtx-worker-slim",
+    "verify:ai": "python scripts/evaluate.py",
+    "test:dossier": "node tests/dossier-e2e.mjs",
+    "media:prepare": "python scripts/prepare_shared_media.py",
+    "extension:package": "node scripts/package_extension.mjs",
+    "release:package": "node scripts/package_release.mjs"
+  },
+  "dependencies": {
+    "@fastify/send": "^4.1.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.17.1",
+    "archiver": "^8.0.0",
+    "chokidar": "^4.0.3",
+    "proper-lockfile": "4.1.2",
+    "sanitize-filename": "1.6.4",
+    "yauzl": "^3.4.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@fastify/compress": "^9.2.2",
+    "@fastify/cookie": "^11.1.3",
+    "@fastify/csrf-protection": "^8.0.2",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/multipart": "^10.1.4",
+    "@fastify/rate-limit": "^11.2.1",
+    "@fastify/session": "^11.1.4",
+    "@fastify/static": "^10.1.6",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@playwright/test": "^1.56.0",
+    "@tanstack/react-table": "^8.21.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "ag-psd": "^31.0.3",
+    "electron": "44.7.0",
+    "electron-builder": "^26.0.0",
+    "exceljs": "^4.4.0",
+    "fastify": "^5.12.7",
+    "lucide-react": "^0.468.0",
+    "p-limit": "^7.3.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.4.299",
+    "prettier": "^3.9.10",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.5",
+    "three": "^0.186.1",
+    "typescript": "^5.9.0",
+    "vite": "^7.3.0",
+    "wavesurfer.js": "^8.0.2"
+  },
+  "build": {
+    "appId": "local.quick-interface.finder",
+    "productName": "快速找界面",
+    "directories": {
+      "output": "release/0.7.8"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "worker/main.py",
+      "package.json",
+      "!desktop/app.cjs",
+      "!desktop/local-server.cjs",
+      "!desktop/storage-preload.cjs",
+      "!desktop/apply-update.ps1"
+    ],
+    "extraResources": [
+      {
+        "from": "docs/发行使用说明.md",
+        "to": "使用说明.md"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "第三方组件说明.md"
+      }
+    ],
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false
+    },
+    "electronDist": "node_modules/electron/dist",
+    "asar": true
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

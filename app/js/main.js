@@ -8,6 +8,7 @@ async function startApp() {
   init();
   enableNamingWorkspacePersistence();
   registerDesktopQuitPersistence();
+  await window.NgrBrowserWorkspace?.start();
 }
 
 startApp().catch((error) => {

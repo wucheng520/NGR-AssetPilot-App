@@ -61,11 +61,10 @@ const installationReleaseNotesPath = path.join(projectRoot, "docs", "releases", 
 if (fs.existsSync(installationReleaseNotesPath)) {
   extraResources.push({ from: installationReleaseNotesPath, to: "installation-release-notes.md" });
 }
-const finderLockPath = path.join(projectRoot, "build", "finder-builtin.lock.json");
-const finderAsar = path.join(projectRoot, ".local", "build", "finder-builtin", "resources", "app.asar");
-if (fs.existsSync(finderLockPath)) {
-  extraResources.push({ from: finderAsar, to: "finder-builtin/resources/app.asar" });
-}
+const finderRoot = process.env.NGR_BUILTIN_FINDER_DIR || path.join(projectRoot, ".local", "build", "finder-builtin");
+const finderManifest = path.join(finderRoot, "component.json");
+const finderAsar = path.join(finderRoot, "resources", "app.asar");
+extraResources.push({ from: finderAsar, to: "finder-builtin/resources/app.asar" });
 const managedProviderConfigPath = path.join(projectRoot, ".local", "build", "managed-provider-config.json");
 if (!releasePolicy.offlineTranslationOnly && fs.existsSync(managedProviderConfigPath)) {
   extraResources.push({
@@ -81,9 +80,7 @@ module.exports = {
   electronVersion: "43.4.1",
   electronDist: fs.existsSync(installedElectronDist) ? installedElectronDist : undefined,
   beforePack: () => {
-    if (!fs.existsSync(finderLockPath)) return;
-    if (!fs.existsSync(finderAsar)) throw new Error("缺少内置快速找界面产物，请先运行 stage-builtin-finder.mjs");
-    const lock = require(finderLockPath);
+    const lock = JSON.parse(fs.readFileSync(finderManifest, "utf8"));
     const digest = require("node:crypto").createHash("sha256").update(fs.readFileSync(finderAsar)).digest("hex");
     if (digest !== lock.sha256 || fs.statSync(finderAsar).size !== lock.bytes) {
       throw new Error("内置快速找界面产物与固定版本不一致");
@@ -118,7 +115,7 @@ module.exports = {
   },
   files: [
     "desktop/**/*",
-    "build/finder-builtin.lock.json",
+    { from: finderManifest, to: "build/finder-builtin.component.json" },
     "app/**/*",
     "package.json",
     "LICENSE",

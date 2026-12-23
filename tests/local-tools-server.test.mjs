@@ -44,6 +44,28 @@ test("a second desktop can start MCP on loopback while the preferred port is occ
   assert.notEqual(second.sessionCookieName(), first.sessionCookieName());
 });
 
+test("an occupied saved port updates the copied URL and replaces that port's token", async t => {
+  const blocker = await fixture(t);
+  await blocker.setEnabled("web", true);
+  const oldUrl = new URL(blocker.status().mcpUrl);
+  const oldToken = "a".repeat(43);
+  let saved = { enabled: true, token: oldToken, port: Number(oldUrl.port) };
+  const server = new LocalToolsServer({ mcpSettingsStore: {
+    get: async () => saved,
+    set: async settings => { saved = settings; },
+  } });
+  t.after(() => server.dispose());
+  await server.restoreMcpSettings();
+  const { mcpUrl, addressChanged } = server.status();
+  assert.equal(addressChanged, true);
+  assert.notEqual(mcpUrl, oldUrl.href);
+  assert.equal(saved.port, Number(new URL(mcpUrl).port));
+  assert.notEqual(saved.token, oldToken);
+  assert.equal(JSON.parse(server.mcpConfig()).mcpServers["ngr-assetpilot"].url, mcpUrl);
+  const rejected = await fetch(mcpUrl, { headers: { Authorization: "Bearer " + oldToken } });
+  assert.equal(rejected.status, 401);
+});
+
 test("browser uses single-use pairing, same-origin POST, and revocable sessions", async t => {
   const server = await fixture(t);
   assert.equal(server.status().webEnabled, false);
@@ -105,6 +127,63 @@ test("standard MCP client lists and calls authenticated tools and old tokens are
   } finally {
     await client.close();
   }
-  server.rotateToken();
+  await server.rotateToken();
   await assert.rejects(connect(token));
+});
+
+
+test("restores the MCP URL, token, and switch while leaving browser startup independent", async t => {
+  let saved = {};
+  const mcpSettingsStore = {
+    get: async () => saved,
+    set: async settings => { saved = settings; },
+  };
+  const server = new LocalToolsServer({ port: 0, mcpSettingsStore });
+  t.after(() => server.dispose());
+  await server.restoreMcpSettings();
+  const before = server.status();
+  const token = server.getToken();
+  assert.deepEqual(saved, { enabled: true, token, port: Number(new URL(before.mcpUrl).port) });
+  assert.ok(!server.mcpConfig().includes(token));
+  await server.dispose();
+
+  const after = new LocalToolsServer({ mcpSettingsStore });
+  t.after(() => after.dispose());
+  await after.restoreMcpSettings();
+  assert.deepEqual(after.status(), before);
+  assert.equal(after.getToken(), token);
+  await after.setEnabled("web", true);
+  const link = after.browserLink();
+  await after.setEnabled("mcp", false);
+  assert.equal(after.status().webEnabled, true);
+  assert.equal(new URL(link).origin, new URL(after.browserLink()).origin);
+  assert.equal((await fetch(before.mcpUrl, { headers: { Authorization: "Bearer " + token } })).status, 404);
+  await after.dispose();
+
+  const disabled = new LocalToolsServer({ mcpSettingsStore });
+  t.after(() => disabled.dispose());
+  await disabled.restoreMcpSettings();
+  assert.deepEqual(disabled.status(), { ...before, mcpEnabled: false });
+  await disabled.setEnabled("mcp", true);
+  assert.equal(disabled.getToken(), token);
+  await disabled.rotateToken();
+  assert.notEqual(saved.token, token);
+  assert.equal(disabled.getToken(), saved.token);
+});
+
+test("rejected settings writes keep the prior MCP switch and token", async t => {
+  let failWrite = false;
+  const mcpSettingsStore = {
+    get: async () => ({}),
+    set: async () => { if (failWrite) throw Error("unavailable"); },
+  };
+  const server = new LocalToolsServer({ port: 0, mcpSettingsStore });
+  t.after(() => server.dispose());
+  await server.restoreMcpSettings();
+  const token = server.getToken();
+  failWrite = true;
+  await assert.rejects(server.rotateToken(), /unavailable/);
+  await assert.rejects(server.setEnabled("mcp", false), /unavailable/);
+  assert.equal(server.status().mcpEnabled, true);
+  assert.equal(server.getToken(), token);
 });

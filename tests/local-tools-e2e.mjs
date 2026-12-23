@@ -12,18 +12,22 @@ const [packagedExe, browserExe = process.env.NGR_TEST_BROWSER_EXE] = process.arg
 const scratch = await fs.mkdtemp(path.join(os.tmpdir(), "ngr-local-tools-e2e-"));
 const input = path.join(scratch, "images");
 const output = path.join(scratch, "copies");
+const finderLibrary = path.join(scratch, "finder-library");
 await fs.mkdir(input);
 await fs.mkdir(output);
+await fs.mkdir(finderLibrary);
 await sharp({ create: { width: 64, height: 64, channels: 3, background: "#057d87" } })
   .png().toFile(path.join(input, "icon_button.png"));
 await sharp({ create: { width: 63, height: 63, channels: 3, background: "#c12a60" } })
   .jpeg().toFile(path.join(input, "fake.jpg"));
 const original = await fs.readFile(path.join(input, "icon_button.png"));
-const instance = await _electron.launch({
+const launchOptions = {
   executablePath: path.resolve(packagedExe || "node_modules/electron/dist/electron.exe"),
   args: packagedExe ? [] : [".", "--ngr-edition=test"],
   env: { ...process.env, NGR_E2E_USER_DATA: path.join(scratch, "profile") },
-});
+};
+const instance = await _electron.launch(launchOptions);
+let restarted;
 let browser;
 let client;
 try {
@@ -36,14 +40,14 @@ try {
     clipboard.writeText = value => { globalThis.ngrTestClipboard = value; };
     dialog.showOpenDialog = async (_window, options) => ({
       canceled: false,
-      filePaths: [/导出/.test(options.title) ? locations.output : locations.input],
+      filePaths: [/导出/.test(options.title) ? locations.output : /新资料库/.test(options.title) ? locations.finderLibrary : locations.input],
     });
     dialog.showMessageBox = async (windowOrOptions, options = windowOrOptions) => {
       const cancel = options.cancelId ?? 0;
       const approve = options.buttons.findIndex((_button, index) => index !== cancel);
       return { response: globalThis.ngrTestApprove && approve >= 0 ? approve : cancel };
     };
-  }, { input, output });
+  }, { input, output, finderLibrary });
   const action = (name, details = {}) => desktop.evaluate(
     ([action, extra]) => window.ngrDesktop.localTools.action({ action, ...extra }), [name, details]);
   await desktop.getByRole("button", { name: "MCP 使用说明" }).click();
@@ -58,6 +62,9 @@ try {
   const token = await instance.evaluate(() => globalThis.ngrTestClipboard);
   const { mcpUrl } = await action("status");
   assert.ok(token);
+  const encrypted = await fs.readFile(path.join(scratch, "profile", "mcp-connection.v2.json"), "utf8");
+  assert.equal(JSON.parse(encrypted).protection, "electron-safe-storage");
+  assert.ok(!encrypted.includes(token));
 
   client = new Client({ name: "ngr-local-e2e", version: "1" });
   await client.connect(new StreamableHTTPClientTransport(new URL(mcpUrl), {
@@ -72,7 +79,14 @@ try {
     assert.equal(result.isError, undefined, JSON.stringify(result.content));
     return result.structuredContent;
   };
-  await desktop.getByRole("button", { name: "复制给 AI" }).click();
+  await desktop.getByRole("button", { name: "复制连接配置" }).click();
+  await desktop.getByRole("status").filter({ hasText: "连接配置已复制" }).waitFor();
+  const config = await instance.evaluate(() => JSON.parse(globalThis.ngrTestClipboard).mcpServers["ngr-assetpilot"]);
+  assert.equal(config.url, mcpUrl);
+  assert.equal(config.type, "http");
+  assert.equal(config.headers.Authorization, "Bearer <令牌>");
+  await desktop.getByText("接入说明", { exact: true }).click();
+  await desktop.getByRole("button", { name: "复制调用说明" }).click();
   await desktop.getByRole("status").filter({ hasText: "调用说明已复制" }).waitFor();
   const guide = await instance.evaluate(() => globalThis.ngrTestClipboard);
   assert.ok(guide.includes(mcpUrl));
@@ -95,7 +109,6 @@ try {
   assert.equal(refused.structuredContent?.status, "cancelled");
   assert.equal(refusedSearch.total, 0);
   await instance.evaluate(() => { globalThis.ngrTestApprove = true; });
-  await call("finder_create", { kind: "group", name: "浏览器验收组" });
 
   const openBrowser = desktop.getByRole("button", { name: "在浏览器打开本机网页" });
   await openBrowser.click();
@@ -107,10 +120,21 @@ try {
   browser = await chromium.launch({ executablePath: browserExe, headless: true,
     args: ["--disable-background-networking"] });
   const page = await browser.newPage();
+  page.on("pageerror", error => console.error(error.message));
+  page.on("console", message => { if (message.type() === "error") console.error(message.text()); });
   await page.goto(link);
-  await page.getByRole("navigation", { name: "功能导航" }).waitFor();
-  await page.getByRole("link", { name: "快速找界面" }).click();
-  const finder = page.frameLocator("#finder-frame");
+  await page.locator("#workEntry").waitFor();
+  assert.equal(await page.locator("#workEntry").innerText(), await desktop.locator("#workEntry").innerText());
+  assert.equal(await page.request.get(new URL("/API%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6/local-config.js", pairedUrl).href).then(response => response.status()), 404);
+  await page.waitForFunction(() => !location.hash.startsWith("#ticket") && document.getElementById("browserConnection").hidden);
+  await page.locator("#finderExtensionEntry").click();
+  await page.waitForURL("**/#finder");
+  const finder = page.frameLocator("#browserFinderFrame");
+  await finder.getByRole("button", { name: "创建工作区" }).click();
+  await finder.getByRole("button", { name: "布局" }).waitFor();
+  await call("finder_create", { kind: "group", name: "浏览器验收组" });
+  await finder.getByRole("button", { name: "布局" }).click();
+  await finder.getByRole("button", { name: "资料表", exact: true }).click();
   await finder.getByText("浏览器验收组", { exact: true }).first().waitFor();
   const rowId = await finder.getByRole("row").filter({ hasText: "浏览器验收组" }).getAttribute("data-folder-id");
   assert.match(rowId, /^[a-z0-9_-]+$/i);
@@ -121,9 +145,10 @@ try {
   await finder.getByText("网页保存后的组", { exact: true }).first().waitFor();
   assert.match(JSON.stringify(await call("finder_search", { query: "网页保存后的组" })), /网页保存后的组/);
 
-  await page.getByRole("link", { name: "UI 切图检测" }).click();
-  await page.getByRole("button", { name: "选择文件夹" }).click();
-  await page.getByText("icon_button.png", { exact: true }).first().waitFor();
+  await page.locator("#backButton").click();
+  await page.locator("#detectEntry").click();
+  await page.locator("#detectionFolderInput").click();
+  await page.locator("#detectionList").getByText(/icon_button\.png$/).first().waitFor();
   const sources = await call("list_sources");
   assert.equal(sources.sources.length, 2);
   const sourceId = mcpSource.sourceId;
@@ -146,32 +171,66 @@ try {
   sliceJob = await waitJob(sliceJob);
   assert.equal(sliceJob.results.find(file => file.relativePath === "icon_button.png").format, "PNG");
   assert.ok(sliceJob.results.find(file => file.relativePath === "fake.jpg").issues.length);
-  await page.locator("#select-all").check();
-  await page.locator("#start-job").click();
-  await page.locator("#job-status").filter({ hasText: /完成/ }).waitFor({ timeout: 30_000 });
+  await page.locator("#detectionProblemFilter").click();
+  await page.locator("#detectionList").getByText(/fake\.jpg$/).first().waitFor();
 
-  await page.getByRole("link", { name: "AI 自动命名" }).click();
-  await page.locator("#naming-mode").selectOption("local");
-  const file = page.getByText("icon_button.png", { exact: true }).first();
-  await file.waitFor();
-  await page.locator("#file-list").getByRole("checkbox", { name: /icon_button/ }).check();
-  await page.locator("#start-job").click();
-  const exportButton = page.getByRole("button", { name: "导出命名副本" });
-  await exportButton.waitFor({ timeout: 30_000 });
-  await exportButton.click();
-  await page.locator("#export-status").filter({ hasText: /已导出|导出完成/ }).waitFor();
+  await page.goto(new URL("/#naming", pairedUrl).href);
+  await page.locator("#workView").waitFor();
+  await page.locator("#uploadSourceMenu summary").click();
+  await page.locator("label").filter({ has: page.locator("#folderInput") }).click();
+  await page.waitForFunction(() => assets.length === 2 && assets.every(asset => asset.browserSource));
+  await page.locator("#namingModeMenu summary").click();
+  await page.locator("#namingModeSelect").selectOption("local");
+  await page.locator("#runSelectedNaming").click();
+  await page.waitForFunction(() => assets.some(asset => asset.finalBaseName), { timeout: 30000 });
+  await page.reload();
+  await page.waitForFunction(() => assets.some(asset => asset.finalBaseName));
+  await page.evaluate(() => {
+    // Export the valid PNG and check the filename passed through the desktop dialog.
+    assets = assets.filter(asset => asset.file.name.endsWith(".png"));
+    assets[0].finalBaseName = "BrowserVerified";
+    assets[0].customProjectName = "BrowserProject";
+    els.exportModeSelect.value = "folder";
+    renderAssetList();
+  });
+  await page.locator("#exportMenu summary").click();
+  await page.locator("#exportFiles").click();
+  await page.getByRole("status").filter({ hasText: /已导出/ }).waitFor();
   const copyDirs = await fs.readdir(output);
   assert.ok(copyDirs.length);
+  const copied = (await fs.readdir(output, { recursive: true })).find(file => /BrowserVerified\.png$/i.test(file));
+  assert.ok(copied);
+  assert.match(copied.replaceAll(String.fromCharCode(92), "/"), /BrowserProject\//i);
+  assert.deepEqual(await fs.readFile(path.join(output, copied)), original);
   assert.deepEqual(await fs.readFile(path.join(input, "icon_button.png")), original);
 
   await action("set", { feature: "web", enabled: false });
   assert.equal((await fetch(new URL("api/session", initial.webUrl))).status, 404);
   await action("rotateToken");
   await assert.rejects(client.listTools());
+  await desktop.getByRole("button", { name: "复制令牌" }).click();
+  await desktop.getByRole("status").filter({ hasText: "令牌已复制" }).waitFor();
+  const rotatedToken = await instance.evaluate(() => globalThis.ngrTestClipboard);
+  assert.notEqual(rotatedToken, token);
+  await client.close();
+  await instance.close();
+
+  restarted = await _electron.launch(launchOptions);
+  const reopened = await restarted.firstWindow();
+  const restored = await reopened.evaluate(() => window.ngrDesktop.localTools.action({ action: "status" }));
+  assert.equal(restored.mcpUrl, mcpUrl);
+  assert.equal(restored.mcpEnabled, true);
+  assert.equal(restored.webEnabled, false);
+  client = new Client({ name: "ngr-local-restart-test", version: "1" });
+  await client.connect(new StreamableHTTPClientTransport(new URL(restored.mcpUrl), {
+    requestInit: { headers: { Authorization: "Bearer " + rotatedToken } },
+  }));
+  assert.ok((await client.listTools()).tools.length);
   console.log(JSON.stringify({ packaged: Boolean(packagedExe), browser: true, mcpUrl, mcpTools: names,
-    finderEditing: true, pngDetection: true, namingExport: true, sourcePreserved: true }));
+    mcpConfigurationRestored: true, finderEditing: true, pngDetection: true, namingExport: true, sourcePreserved: true }));
 } finally {
   await client?.close().catch(() => {});
   await browser?.close().catch(() => {});
+  await restarted?.close().catch(() => {});
   await instance.close().catch(() => {});
 }
