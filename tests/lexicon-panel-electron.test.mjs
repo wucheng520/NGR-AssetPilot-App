@@ -24,11 +24,14 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
     const closedVisual = await page.locator("#lexiconToggle").evaluate((node) => ({
       boxShadow: getComputedStyle(node).boxShadow,
       transition: getComputedStyle(node).transition,
-      haloAnimation: getComputedStyle(node, "::before").animationName,
+      icon: getComputedStyle(node.querySelector("svg")).stroke,
+      label: getComputedStyle(node).color,
     }));
     assert.notEqual(closedVisual.boxShadow, "none");
     assert.match(closedVisual.transition, /transform/);
-    assert.equal(closedVisual.haloAnimation, "side-tool-breathe");
+    assert.notEqual(closedVisual.icon, closedVisual.label);
+    const translatorAccent = await page.locator("#translatorToggle svg").evaluate((icon) => getComputedStyle(icon).stroke);
+    assert.notEqual(translatorAccent, closedVisual.icon);
     await page.locator("#lexiconToggle").focus();
     const focusVisual = await page.locator("#lexiconToggle").evaluate((node) => ({ outline: getComputedStyle(node).outlineStyle, shadow: getComputedStyle(node).boxShadow }));
     assert.equal(focusVisual.outline, "solid");
@@ -47,12 +50,11 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
       animation: getComputedStyle(node).animationName,
       backdrop: getComputedStyle(node).backdropFilter || getComputedStyle(node).webkitBackdropFilter,
       background: getComputedStyle(node).backgroundImage,
-      bling: getComputedStyle(document.querySelector("#lexiconToggle"), "::after").animationName,
     }));
     assert.equal(lexiconGlass.animation, "side-glass-panel-in");
     assert.match(lexiconGlass.backdrop, /blur\((?:14|20)px\)/);
     assert.match(lexiconGlass.background, /linear-gradient/);
-    assert.equal(lexiconGlass.bling, "side-tool-bling");
+    assert.equal(await page.locator("#lexiconToggle").evaluate((node) => getComputedStyle(node).backgroundColor), closedVisual.icon);
     await page.waitForTimeout(950);
     await page.screenshot({ path: path.join(evidence, "glass-lexicon-open.png") });
     await page.locator("#lexiconSearch").fill("按钮");
@@ -64,12 +66,12 @@ test("左侧大尺寸词库搜索、当前图片联动、面板互斥与长列�
     await page.locator("#lexiconToggle").click();
     const reducedMotion = await page.locator("#lexiconPanel").evaluate((node) => ({
       panel: getComputedStyle(node).animationName,
-      halo: getComputedStyle(document.querySelector("#lexiconToggle"), "::before").animationName,
-      sparkle: getComputedStyle(document.querySelector("#lexiconToggle"), "::after").animationName,
+      button: getComputedStyle(document.querySelector("#lexiconToggle")).transform,
     }));
-    assert.deepEqual(reducedMotion, { panel: "none", halo: "none", sparkle: "none" });
+    assert.deepEqual(reducedMotion, { panel: "none", button: "none" });
     await page.locator("#lexiconClose").click();
     await page.locator("#translatorToggle").click();
+    assert.equal(await page.locator("#translatorToggle").evaluate((node) => getComputedStyle(node).backgroundColor), translatorAccent);
     assert.equal(await page.locator(".translator-body").evaluate((node) => getComputedStyle(node).animationName), "none");
     await page.locator("#translatorClose").click();
     await page.emulateMedia({ reducedMotion: "no-preference" });
