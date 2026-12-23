@@ -5227,23 +5227,88 @@ button:disabled {
 .arthub-folder-results { display: grid; gap: 8px; max-height: 280px; overflow: auto; margin: 12px 0; }
 .arthub-folder-result { display: grid; gap: 6px; text-align: left; padding: 12px; overflow-wrap: anywhere; }
 .arthub-folder-result:disabled { opacity: 1; color: var(--muted); cursor: default; }
-.export-split-action { display: inline-flex; align-items: stretch; gap: 0; }
-.export-split-action .toolbar-download-action { border-radius: 8px 0 0 8px; }
-.export-settings-action { display: flex; align-items: center; justify-content: center; width: 44px; height: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid #277d54; border-left-color: #ffffff55; border-radius: 0 8px 8px 0; background: #2e895e; color: white; cursor: pointer; list-style: none; }
-.export-settings-action:hover, .export-action-menu[open] .export-settings-action { background: #24764f; }
-.export-settings-action svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.export-settings-action::-webkit-details-marker { display: none; }
-.toolbar-download-action::-webkit-details-marker { display: none; }
-.toolbar-download-action:hover,
-.compact-action-menu[open] > .toolbar-download-action { background: #24764f; }
-.toolbar-download-action svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; }
-.naming-service-split-action { display: inline-flex; align-items: stretch; gap: 0; }
-.naming-service-split-action .naming-run-action { min-height: 44px; border-color: #277d54; border-radius: 8px 0 0 8px; background: var(--success); white-space: nowrap; }
-.naming-service-split-action .naming-run-action:hover { background: #24764f; }
-.naming-service-settings-action { display: flex; align-items: center; justify-content: center; width: 44px; height: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid #277d54; border-left-color: #ffffff55; border-radius: 0 8px 8px 0; background: #2e895e; color: white; cursor: pointer; list-style: none; }
-.naming-service-settings-action:hover, .naming-service-menu[open] .naming-service-settings-action { background: #24764f; }
-.naming-service-settings-action svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; }
-.naming-service-settings-action::-webkit-details-marker { display: none; }
+.export-split-action,
+.naming-service-split-action {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--action-line);
+  border-radius: 13px;
+  background: var(--action-fill);
+  color: var(--action-ink);
+  box-shadow: inset 0 1px rgb(255 255 255 / 42%), 0 2px 4px rgb(21 43 52 / 9%);
+}
+
+.naming-service-split-action {
+  --action-fill: linear-gradient(180deg, #187b85, #106571);
+  --action-line: #156974;
+  --action-ink: #fff;
+  --action-divider: rgb(255 255 255 / 25%);
+  --action-hover: rgb(255 255 255 / 14%);
+  --action-pressed: rgb(0 25 28 / 18%);
+}
+
+.export-split-action {
+  --action-fill: linear-gradient(180deg, #fff, #eef3f5);
+  --action-line: var(--line);
+  --action-ink: var(--text);
+  --action-divider: var(--line);
+  --action-hover: rgb(25 92 105 / 7%);
+  --action-pressed: rgb(25 92 105 / 14%);
+}
+
+:is(.export-split-action, .naming-service-split-action) > button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+:is(.export-settings-action, .naming-service-settings-action) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-inline-start: 1px solid var(--action-divider);
+  border-radius: 0 12px 12px 0;
+  color: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+:is(.export-settings-action, .naming-service-settings-action)::-webkit-details-marker { display: none; }
+:is(.export-settings-action, .naming-service-settings-action, .toolbar-download-action) svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+:is(.export-split-action, .naming-service-split-action) > button:not(:disabled):hover,
+:is(.export-split-action, .naming-service-split-action) > details > summary:hover,
+:is(.export-split-action, .naming-service-split-action) > details[open] > summary {
+  background: var(--action-hover);
+}
+
+:is(.export-split-action, .naming-service-split-action) > button:not(:disabled):active,
+:is(.export-split-action, .naming-service-split-action) > details > summary:active {
+  background: var(--action-pressed);
+}
+
+:is(.export-split-action, .naming-service-split-action) > button:focus-visible,
+:is(.export-split-action, .naming-service-split-action) > details > summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .naming-service-menu-panel { width: 320px; }
 .naming-service-menu-panel label { display: grid; gap: 6px; }
 .naming-service-menu-panel select { width: 100%; }
@@ -5451,11 +5516,7 @@ html:has(.view.active > .settings-tabs) { scrollbar-gutter: stable; }
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background:
-    radial-gradient(ellipse at 0 0, rgb(112 214 221 / 20%), transparent 55%),
-    radial-gradient(ellipse at 100% 100%, rgb(184 170 242 / 16%), transparent 55%),
-    linear-gradient(180deg, #f8fbfc, #e8eef0);
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 90%);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
 }
 
 .settings-tabs button {
@@ -5468,38 +5529,17 @@ html:has(.view.active > .settings-tabs) { scrollbar-gutter: stable; }
   cursor: pointer;
   font-weight: 700;
   white-space: nowrap;
-  transition: color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
 .settings-tabs button:hover {
-  background: rgb(255 255 255 / 60%);
+  background: color-mix(in srgb, var(--surface) 48%, transparent);
   color: var(--text);
 }
 
 .settings-tabs button.active {
-  background:
-    radial-gradient(ellipse at 30% 0, #fff, transparent 55%),
-    linear-gradient(110deg, rgb(149 231 234 / 65%), transparent 38%, transparent 63%, rgb(225 198 248 / 65%)),
-    linear-gradient(180deg, #f7ffff, #e2f1f7 53%, #f8faff);
+  background: var(--surface);
   color: var(--text);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 95%),
-    inset 0 -2px 4px rgb(77 150 175 / 18%),
-    0 1px 4px rgb(36 68 88 / 18%);
-}
-
-.settings-tabs button:active {
-  transform: scale(0.97);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .settings-tabs button {
-    transition: none;
-  }
-
-  .settings-tabs button:active {
-    transform: none;
-  }
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
 }
 
 .settings-tabs button:focus-visible {
