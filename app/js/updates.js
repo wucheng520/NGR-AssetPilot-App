@@ -341,8 +341,17 @@
       historyObserver.observe(settings, { attributes: true, attributeFilter: ["class"] });
       if (settings.classList.contains("active")) void loadHistory();
     }
+    let receivedUpdates = 0;
+    updateListenerCleanup();
+    updateListenerCleanup = NgrDesktopBridge.onUpdateStateChanged((nextState) => {
+      receivedUpdates += 1;
+      updateState = nextState;
+      renderUpdateState();
+    });
+    const initialUpdateCount = receivedUpdates;
     desktopInfo = await NgrDesktopBridge.getInfo().catch(() => desktopInfo);
-    updateState = await NgrDesktopBridge.getUpdateState().catch(() => null);
+    const initialState = await NgrDesktopBridge.getUpdateState().catch(() => null);
+    if (receivedUpdates === initialUpdateCount) updateState = initialState;
     if (!updateState) {
       updateState = {
         enabled: false,
@@ -354,15 +363,11 @@
       };
     }
     renderUpdateState();
-    updateListenerCleanup();
-    updateListenerCleanup = NgrDesktopBridge.onUpdateStateChanged((nextState) => {
-      updateState = nextState;
-      renderUpdateState();
-    });
     if (updateState.enabled) {
       globalScope.setTimeout(() => void checkForUpdates(), 1200);
       updateTimer = globalScope.setInterval(() => void checkForUpdates(), UPDATE_INTERVAL_MS);
     }
+    document.documentElement.dataset.updatesReady = "true";
   }
 
   globalScope.addEventListener?.("pagehide", () => {

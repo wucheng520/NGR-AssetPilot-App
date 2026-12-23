@@ -80,7 +80,7 @@ async function waitForMaximizedWindow(electronApp, timeoutMs = 10_000) {
   let stableSince = 0;
   while (Date.now() < deadline) {
     const ready = await electronApp.evaluate(({ BrowserWindow }) => {
-      const mainWindow = BrowserWindow.getAllWindows()[0];
+      const mainWindow = BrowserWindow.getAllWindows().find((candidate) => candidate.webContents.getURL().startsWith("ngr-assetpilot://app/"));
       return Boolean(mainWindow?.isVisible() && mainWindow.isMaximized());
     });
     if (ready) {
@@ -170,6 +170,9 @@ test("Electron development app boots with the Dev identity and an isolated rende
       "updater",
     ]);
 
+    // The entry cards lift on hover. Measure the resting layout with the pointer away from them.
+    await window.mouse.move(2, 2);
+    await window.waitForTimeout(250);
     const homeLayout = await window.evaluate(() => {
       const work = document.querySelector("#workEntry").getBoundingClientRect();
       const detect = document.querySelector("#detectEntry").getBoundingClientRect();
@@ -178,7 +181,9 @@ test("Electron development app boots with the Dev identity and an isolated rende
       const finder = document.querySelector("#finderExtensionEntry").getBoundingClientRect();
       const secondaryActions = document.querySelector(".home-secondary-actions").getBoundingClientRect();
       const home = document.querySelector("#homeView").getBoundingClientRect();
+      const bounds = (rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height });
       return {
+        positions: Object.fromEntries(Object.entries({ work, detect, local, more, finder, secondaryActions, home }).map(([name, rect]) => [name, bounds(rect)])),
         visible: [work, detect, local, more].every((rect) => rect.width > 0 && rect.height > 0),
         featureCardsAligned: work.right < detect.left && Math.abs(work.top - detect.top) < 2
           && Math.abs(local.left - detect.left) < 2 && local.top > detect.bottom
@@ -189,7 +194,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
       };
     });
     assert.equal(homeLayout.visible, true);
-    assert.equal(homeLayout.featureCardsAligned, true);
+    assert.equal(homeLayout.featureCardsAligned, true, JSON.stringify(homeLayout.positions));
     assert.equal(homeLayout.secondaryButtons, true);
     assert.equal(homeLayout.secondaryActionsAtBottomCenter, true);
     assert.equal(await window.locator("#feedbackFormLink").isVisible(), true);

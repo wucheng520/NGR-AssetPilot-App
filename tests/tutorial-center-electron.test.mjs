@@ -130,11 +130,20 @@ test("顶部教程合并为按版本和模块分类的软件内教程中心", { 
     assert.match(await page.locator("#guideTitle").innerText(), /从主界面开始/);
     await page.locator("#guideClose").click();
 
-    await app.evaluate(({ BrowserWindow }) => {
-      const win = BrowserWindow.getAllWindows()[0];
+    await app.evaluate(({ BrowserWindow }) => new Promise((resolve) => {
+      const win = BrowserWindow.getAllWindows().find((candidate) => candidate.webContents.getURL().startsWith("ngr-assetpilot://app/"));
+      if (!win) throw new Error("找不到 AI 资源领航主窗口");
+      if (!win.isMaximized()) {
+        win.setSize(1100, 700);
+        resolve();
+        return;
+      }
+      win.once("unmaximize", () => {
+        win.setSize(1100, 700);
+        resolve();
+      });
       win.unmaximize();
-      win.setSize(1100, 700);
-    });
+    }));
     await page.locator("#tutorialCenterEntry").click();
     await page.waitForFunction(() => innerWidth <= 1100 && innerHeight <= 700);
     const dialog = await page.locator(".tutorial-center-dialog").boundingBox();

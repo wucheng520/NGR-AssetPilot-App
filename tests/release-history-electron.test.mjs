@@ -21,11 +21,13 @@ test("设置保留完整历史，更新弹窗显示跨版本内容及固定下�
     assert.ok(actual.releases.length >= 13);
     await page.locator("#rulesEntry").click();
     await page.waitForFunction(() => document.querySelectorAll("#generalSettingsView .release-history-list details").length >= 13);
+    await page.waitForFunction(() => document.documentElement.dataset.updatesReady === "true");
     await page.locator("#generalSettingsView .release-history-list summary").first().click();
     await page.screenshot({ path: path.join(evidence, "settings-real-history.png") });
     await page.locator("#backButton").click();
     await app.evaluate(({ ipcMain, BrowserWindow }) => {
-      const win = BrowserWindow.getAllWindows()[0];
+      const win = BrowserWindow.getAllWindows().find((candidate) => candidate.webContents.getURL().startsWith("ngr-assetpilot://app/"));
+      if (!win) throw new Error("找不到 AI 资源领航主窗口");
       const state = { enabled: true, currentVersion: "3.0.13", availableVersion: "3.0.17", phase: "available", releaseNotes: "测试长说明\n".repeat(120), releaseDate: "2026-09-26", downloadSize: 104857600 };
       ipcMain.removeHandler("ngr:updater:history");
       ipcMain.handle("ngr:updater:history", () => ({ fetchedAt: "fixture", releases: [
