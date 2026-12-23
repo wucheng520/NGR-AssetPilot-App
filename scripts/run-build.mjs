@@ -1,3 +1,4 @@
+import { prepareBuiltinFinder } from "./prepare-builtin-finder.mjs";
 import { prepareOfflineRuntime } from "./prepare-offline-runtime.mjs";
 import childProcess from "node:child_process";
 import fs from "node:fs";
@@ -64,6 +65,7 @@ function runBuilder(env) {
 }
 
 const releaseBuildLock = acquireBuildLock();
+let finderDirectory;
 try {
   const extensionReportDirectory = path.join(projectPaths.temp, `extensions-${edition}`);
   const extensionReport = await writeExtensionReport(extensionReportDirectory).catch((error) => {
@@ -77,11 +79,14 @@ try {
     for (const name of ["extension-report.json", "extension-release-notes.md"]) fs.copyFileSync(path.join(extensionReportDirectory, name), path.join(artifactDirectory, name));
   }
   const env = createProjectEnvironment({ CSC_IDENTITY_AUTO_DISCOVERY: "false", NGR_BUILD_EDITION: edition });
-  runBuilder(env);
+  finderDirectory = fs.mkdtempSync(path.join(projectPaths.temp, "finder-payload-"));
+  await prepareBuiltinFinder(finderDirectory, env);
+  runBuilder({ ...env, NGR_BUILTIN_FINDER_DIR: finderDirectory });
   const manifest = generateReleaseMetadata(edition);
   const scan = scanArtifacts({ edition, env });
   const editionName = edition === "prod" ? "正式版" : edition === "test" ? "测试版" : "开发版";
   console.log(`${editionName}构建完成：${manifest.version}；凭据扫描 ${scan.fileCount} 个文件。`);
 } finally {
+  if (finderDirectory) fs.rmSync(finderDirectory, { recursive: true, force: true });
   releaseBuildLock();
 }

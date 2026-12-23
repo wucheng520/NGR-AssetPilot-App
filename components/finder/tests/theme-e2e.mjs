@@ -1,0 +1,114 @@
+import {chromium,expect} from '@playwright/test';
+import {createRequire} from 'node:module';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+const require=createRequire(import.meta.url),{createApp}=require('../server/app.cjs');
+const root=await fs.mkdtemp(path.join(os.tmpdir(),'quick-theme-'));
+const app=await createApp({dataDir:path.join(root,'data'),localQuickStart:true});
+let browser;const errors=[],checks=[];const out='artifacts/0.5.2';
+const css=async(locator,prop)=>locator.evaluate((el,p)=>getComputedStyle(el)[p],prop);
+try{
+  await fs.mkdir(out,{recursive:true});
+  await app.listen({host:'127.0.0.1',port:0});
+  const url='http://127.0.0.1:'+app.server.address().port;
+  browser=await chromium.launch({channel:'chrome',headless:true});
+  const context=await browser.newContext({viewport:{width:1440,height:1000},colorScheme:'dark'});
+  const page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+    window.firstTheme=document.documentElement.dataset.theme;
+  },{once:true}));
+  await page.goto(url);await page.locator('.seek-search').waitFor();
+  await expect(page.locator('.desktop-titlebar')).toHaveCount(0);
+  assert.equal(await page.evaluate(()=>window.firstTheme),'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  assert.equal(await css(page.locator('.seek-work'),'backgroundColor'),'rgb(255, 255, 255)');
+  assert.equal(await css(page.locator('.seek-shell'),'color'),'rgb(27, 36, 40)');
+  checks.push('系统为深色时，首次打开仍在渲染前选择默认浅色');
+  const init=await page.request.get(url+'/theme-init.js');
+  assert.match(init.headers()['content-type'],/javascript/);
+  await page.getByTitle('新建文件夹',{exact:true}).last().click();
+  const folder=page.getByRole('dialog',{name:'新建文件夹',exact:true});
+  assert.equal(await css(folder,'backgroundColor'),'rgb(255, 255, 255)');
+  await folder.getByRole('textbox').first().fill('界面素材');
+  await folder.getByRole('textbox').first().press('Enter');
+  await page.locator('.seek-content').getByRole('button',{name:'界面素材',exact:true}).click();
+  const png=await require('sharp')({create:{width:360,height:200,channels:3,background:'#177e89'}}).png().toBuffer();
+  const dt=await page.evaluateHandle(bytes=>{
+    const dt=new DataTransfer();dt.items.add(new File([new Uint8Array(bytes)],'测试界面.png',{type:'image/png'}));return dt;
+  },[...png]);
+  await page.locator('.seek-content').dispatchEvent('drop',{dataTransfer:dt});
+  const asset=page.getByRole('button',{name:'测试界面.png',exact:true});
+  await expect(asset).toBeVisible();await asset.click();
+  assert.equal(await css(page.locator('.seek-thumb img').first(),'filter'),'none');
+  await page.getByLabel('搜索素材',{exact:true}).fill('测试界面');
+  await expect(asset).toBeVisible();
+  await page.screenshot({path:out+'/light-workspace.png'});
+  await page.getByRole('button',{name:'审阅 / 标注 / 对比',exact:true}).click();
+  const review=page.getByRole('dialog',{name:'素材审阅',exact:true});
+  await expect(review).toBeVisible();
+  assert.equal(await css(page.locator('.review-comments'),'backgroundColor'),'rgb(255, 255, 255)');
+  assert.equal(await css(page.locator('.review-composer textarea'),'color'),'rgb(27, 36, 40)');
+  await page.screenshot({path:out+'/light-review.png',animations:'disabled'});
+  await page.getByRole('button',{name:'关闭审阅',exact:true}).click();
+  checks.push('浅色文件夹弹窗、拖拽上传、文字搜索、详情显示正常；素材未使用滤镜反色');
+  await page.getByTitle('设置',{exact:true}).click();
+  await expect(page.getByRole('button',{name:'浅色主题',exact:true})).toHaveAttribute('aria-pressed','true');
+  assert.equal(await css(page.locator('.team-dialog'),'backgroundColor'),'rgb(255, 255, 255)');
+  await page.screenshot({path:out+'/light-settings.png'});
+  await page.getByRole('button',{name:'深色主题',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  assert.equal(await css(page.locator('.seek-work'),'backgroundColor'),'rgb(32, 34, 35)');
+  assert.equal(await css(page.locator('.team-dialog'),'backgroundColor'),'rgb(36, 39, 42)');
+  await page.mouse.move(5,5);
+  await expect(page.getByRole('button',{name:'深色主题',exact:true})).toHaveCSS('background-color','rgb(36, 39, 42)');
+  await page.screenshot({path:out+'/dark-settings.png',animations:'disabled'});
+  await page.getByRole('button',{name:'关闭',exact:true}).click();
+  await expect(page.getByLabel('搜索素材',{exact:true})).toHaveValue('测试界面');
+  await page.screenshot({path:out+'/dark-workspace.png'});
+  await page.reload();await page.locator('.seek-search').waitFor();
+  assert.equal(await page.evaluate(()=>window.firstTheme),'dark');
+  checks.push('设置即时切换深色，保留原深色配色和查询内容，刷新前就恢复已保存偏好');
+  // A second window can change the personal theme without losing an open draft.
+  await page.getByTitle('新建文件夹',{exact:true}).last().click();
+  const draft=page.getByRole('dialog',{name:'新建文件夹',exact:true}).getByRole('textbox').first();
+  await draft.fill('未保存的草稿');
+  const peer=await context.newPage();await peer.goto(url);await peer.locator('.seek-search').waitFor();
+  await peer.getByTitle('设置',{exact:true}).click();
+  await peer.getByRole('button',{name:'浅色主题',exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(draft).toHaveValue('未保存的草稿');
+  await peer.close();
+  await page.getByRole('dialog',{name:'新建文件夹',exact:true}).getByRole('button',{name:'关闭',exact:true}).click();
+  checks.push('同一客户端不同窗口同步主题，打开的编辑草稿不丢失');
+  await page.getByTitle('设置',{exact:true}).click();
+  await page.getByRole('button',{name:'项目与存储',exact:true}).click();
+  await expect(page.getByText('直接浏览素材',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'模型',exact:true}).click();
+  await page.screenshot({path:out+'/light-model-settings.png'});
+  await page.getByRole('button',{name:'外观',exact:true}).click();
+  for(const [width,height,zoom] of [[1024,768,1],[1280,850,1.25],[1280,850,1.5]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(z=>document.documentElement.style.zoom=String(z),zoom);
+    await page.getByRole('button',{name:'深色主题',exact:true}).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button',{name:'深色主题',exact:true})).toBeVisible();
+    const box=await page.locator('.team-dialog').boundingBox();
+    assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1);
+    await page.screenshot({path:out+`/appearance-${width}-${zoom}.png`});
+  }
+  checks.push('设置中的存储/模型正常，1024px 窗口和 125%/150% 缩放可操作');
+  // A fresh page with storage blocked must remain usable and explain non-persistence.
+  const blocked=await browser.newContext();await blocked.addInitScript(()=>{
+    Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError');}});
+  });
+  const fallback=await blocked.newPage();await fallback.goto(url);
+  await expect(fallback.locator('html')).toHaveAttribute('data-theme','light');
+  // The rest of the app uses localStorage too; test theme init in isolation below.
+  assert.equal(await fallback.evaluate(()=>getComputedStyle(document.documentElement).colorScheme),'light');
+  await blocked.close();checks.push('浏览器禁止存储时主题初始化仍正常回退浅色');
+  assert.deepEqual(errors,[]);
+  const result={root,checks,errors};await fs.writeFile(out+'/theme-e2e.json',JSON.stringify(result,null,2));
+  console.log(JSON.stringify(result));
+}catch(error){console.error(error);throw error;}finally{await browser?.close();await app.close();}

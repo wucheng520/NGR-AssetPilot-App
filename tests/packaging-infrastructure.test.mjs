@@ -118,6 +118,7 @@ test("正式版、开发版和测试版身份、入口、数据与产物完全�
     assert.equal(config.extraResources.length, 3 + Number(cloudExpected) + Number(notesExpected));
     assert.equal(config.nsis.include, path.join(projectRoot, "build", "install-events.nsh"));
     assert.ok(config.extraResources.some(({ to }) => to === "finder-builtin/resources/app.asar"));
+    assert.ok(config.files.some(entry => entry.to === "build/finder-builtin.component.json"));
     const trayIcon = config.extraResources.find(({ to }) => to === "tray-icon.ico");
     assert.match(trayIcon.from, /brand[\\/]icon\.ico$/);
     assert.equal(config.extraResources.some(({ to }) => to === "offline-translation"), false);
@@ -175,6 +176,8 @@ test("正式版发布工作流同时上传自动更新元数据", () => {
   assert.match(workflow, /artifacts\/prod\/\*\.exe/);
   assert.match(workflow, /artifacts\/prod\/\*\.blockmap/);
   assert.match(workflow, /GITHUB_REF_NAME/);
+  assert.match(workflow, /working-directory: components\/finder/);
+  assert.doesNotMatch(workflow, /NGR_FINDER_READ_KEY|lingtu-interface-finder/);
   assert.match(workflow, /npm run verify:packaged:prod/);
   assert.match(workflow, /npm run verify:managed-provider/);
   assert.doesNotMatch(workflow, /NGR_BAIDU_CFC_BEARER_TOKEN/);

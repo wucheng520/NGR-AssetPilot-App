@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "128f1a1bbf9c8301",
+  "models": [
+    {
+      "name": "chinese-clip",
+      "repository": "OFA-Sys/chinese-clip-vit-base-patch16",
+      "revision": "36e679e65c2a2fead755ae21162091293ad37834",
+      "files": [
+        {
+          "path": "chinese-clip/README.md",
+          "size": 7700,
+          "sha256": "c2a74a9831e9620d829678ca4e25c9c309c91945b635f95d77393ed7c634abbd"
+        },
+        {
+          "path": "chinese-clip/config.json",
+          "size": 3008,
+          "sha256": "97850313ab34f4fdeed3a7886b4db8b209a842a48d1cbda079abd071d12c7a2f"
+        },
+        {
+          "path": "chinese-clip/preprocessor_config.json",
+          "size": 342,
+          "sha256": "0e00af244b402c34f92898e2ba68359762ad3788e087b2a0e4d575512f388ea9"
+        },
+        {
+          "path": "chinese-clip/pytorch_model.bin",
+          "size": 753177983,
+          "sha256": "7b7b583c210c867410bc6bdb8a55fe14eec62999e0a9ea31ff222dc501f9cfbe"
+        },
+        {
+          "path": "chinese-clip/vocab.txt",
+          "size": 109540,
+          "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+        }
+      ]
+    },
+    {
+      "name": "dinov2",
+      "repository": "facebook/dinov2-small",
+      "revision": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+      "files": [
+        {
+          "path": "dinov2/README.md",
+          "size": 3033,
+          "sha256": "4c20dca454a8e5c670e8de5c7e6040f512aeca5438516f7623eedc4e3b00599c"
+        },
+        {
+          "path": "dinov2/config.json",
+          "size": 547,
+          "sha256": "1809f83e3bdb1609a501a610ad4a742f4fd8ae44d72ca4aa0df52d1f2ac8628d"
+        },
+        {
+          "path": "dinov2/model.safetensors",
+          "size": 88249960,
+          "sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"
+        },
+        {
+          "path": "dinov2/preprocessor_config.json",
+          "size": 436,
+          "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828"
+        }
+      ]
+    }
+  ]
+}

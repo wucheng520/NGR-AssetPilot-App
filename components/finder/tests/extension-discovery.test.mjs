@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+const {registerExtension} = createRequire(import.meta.url)('../desktop/extension-discovery.cjs');
+test('仅发行版登记，移动后登记新位置，更新保留资料', async t => {
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'finder-discovery-'));
+  t.after(() => fs.rm(temporary, {recursive:true, force:true}));
+  const data = path.join(temporary, 'profile');
+  await fs.mkdir(data); await fs.writeFile(path.join(data, 'settings.json'), 'original');
+  const options = {appDataPath:temporary, executablePath:path.join(temporary, 'bundle/桌面端/快速找界面.exe'), version:'0.5.6', locate:async({executable})=>({root:path.dirname(path.dirname(executable))})};
+  assert.equal(await registerExtension({...options,packaged:false}), null);
+  await registerExtension({...options,packaged:true});
+  const directory=path.join(temporary,'NGR/extension-discovery/quick-interface-finder');
+  assert.equal((await fs.readdir(directory)).length,1);
+  await registerExtension({...options,packaged:true,version:'0.5.7'});
+  assert.equal(JSON.parse(await fs.readFile(path.join(directory,(await fs.readdir(directory))[0]),'utf8')).version,'0.5.7');
+  await registerExtension({...options,packaged:true,executablePath:path.join(temporary,'moved/桌面端/快速找界面.exe')});
+  assert.equal((await fs.readdir(directory)).length,2);
+  assert.equal(await fs.readFile(path.join(data,'settings.json'),'utf8'),'original');
+});

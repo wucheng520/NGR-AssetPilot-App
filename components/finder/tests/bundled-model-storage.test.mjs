@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),models=require('../desktop/model-paths.cjs');
+test('内置模型可移动；有效自定义目录优先，丢失目录回退内置，缺少权重不视为可用',async()=>{
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'qif-bundled-')),resources=path.join(root,'resources'),builtin=path.join(resources,'bundled-model');
+  await fs.mkdir(builtin,{recursive:true});
+  const manifest={format:1,models:[{files:[{path:'clip.bin',size:3}]},{files:[{path:'dino.bin',size:2}]}]};
+  await fs.writeFile(path.join(builtin,'manifest.json'),JSON.stringify(manifest));
+  assert.equal(models.bundled({resources}),undefined);
+  await fs.writeFile(path.join(builtin,'clip.bin'),'abc');await fs.writeFile(path.join(builtin,'dino.bin'),'ab');
+  assert.equal(models.resolve(path.join(root,'missing'),{resources}),builtin);
+  const custom=path.join(root,'custom');await fs.cp(builtin,custom,{recursive:true});assert.equal(models.resolve(custom,{resources}),custom);
+  const moved=path.join(root,'moved');await fs.rename(resources,moved);assert.equal(models.bundled({resources:moved}),path.join(moved,'bundled-model'));
+});
+test('工作区展示实际路径；打开入口限本机管理员且不接受任意目标路径',async t=>{
+  const {createApp}=require('../server/app.cjs'),data=await fs.mkdtemp(path.join(os.tmpdir(),'qif-storage-reveal-')),opened=[];
+  const app=await createApp({dataDir:data,localQuickStart:true,revealDirectory:async p=>opened.push(p)});t.after(()=>app.close());
+  const session=await app.inject('/api/session'),headers={cookie:session.cookies.map(c=>`${c.name}=${encodeURIComponent(c.value)}`).join('; '),'x-csrf-token':session.json().csrf};
+  const call=opts=>app.inject({...opts,headers:{...headers,...opts.headers}});
+  const projects=(await call({url:'/api/projects'})).json();const project=projects[0];assert.ok(project);
+  const base='/api/projects/'+project.id+'/storage',state=(await call({url:base})).json();
+  assert.equal(state.path,path.join(data,'projects',project.id));assert.equal(state.localCache,path.join(data,'cache',project.id));
+  assert.equal((await call({method:'POST',url:base+'/reveal',payload:{kind:'workspace',path:'C:/Windows'}})).statusCode,200);assert.deepEqual(opened,[state.path]);
+  assert.equal((await call({method:'POST',url:base+'/reveal',payload:{kind:'invalid'}})).statusCode,400);
+  assert.equal((await call({method:'POST',url:base+'/reveal',payload:{kind:'workspace'},remoteAddress:'192.168.1.100'})).statusCode,403);
+  assert.equal(opened.length,1);
+  const manifestPath=path.join(state.path,'library.json');
+  const manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));
+  await fs.writeFile(manifestPath,JSON.stringify({...manifest,readableMedia:'on-demand'}));
+  const result=await call({method:'POST',url:base+'/reveal',payload:{kind:'media'}});
+  assert.equal(result.statusCode,200,result.body);
+  assert.equal(opened.at(-1),path.join(state.localCache,'readable-media','素材'));
+  assert.ok((await fs.stat(opened.at(-1))).isDirectory());
+});

@@ -113,7 +113,7 @@ npm.cmd run build:test
 
 正式版生成 Windows x64 Setup；开发版和测试版另外生成 portable x64 EXE。发布流程还生成 SHA-256、SBOM、构建清单和更新元数据，并检查扩展版本。产物包含 `LICENSE` 和 `THIRD-PARTY-NOTICES.md`，不内置用户 API 凭据。
 
-构建前，准备与 [组件锁](build/finder-builtin.lock.json) 匹配的 Finder 基础组件，运行 `node scripts/stage-builtin-finder.mjs "<Finder 基础组件目录>"`。云端工作流从 Finder 私有仓库检出组件锁的 `artifactCommit`，比对其中 `component.json` 的源码提交、字节数和 SHA-256，再校验实际 ASAR。公开仓库的发布环境用只读部署密钥 `NGR_FINDER_READ_KEY` 获取组件。测试包由私有 Finder 仓库手动启动同一套正式构建，输入宿主主干完整提交号，并在该次私有 Actions 运行下载产物。手动运行用于构建和验收；推送符合规则的版本 tag 会触发公开 Release，应仅在明确准备发布时执行。发布前同步 `package.json`、相关版本信息与 `docs/releases/v<版本号>.md`；工作流实际读取该 Markdown 并追加扩展版本检查结果。源码测试通过不能替代安装器、自动更新和打包资源验收。
+快速找界面源码位于 [components/finder](components/finder)。使用 Node.js 24 执行 `npm ci --prefix components/finder` 安装锁定依赖。运行 `node scripts/prepare-builtin-finder.mjs` 后，`npm start` 会加载本机生成的 Finder。正式、开发和测试包在打包时从同一提交构建 Finder，并在宿主 ASAR 内写入组件版本、字节数与 SHA-256。GitHub 上可手动运行 Desktop Production Release 验证构建。推送符合规则的版本 tag 会上传安装包并触发公开 Release。发布前同步 `package.json` 和 `docs/releases/v<版本号>.md`。
 
 需要测量图库分析性能时，可使用独立测试库：
 

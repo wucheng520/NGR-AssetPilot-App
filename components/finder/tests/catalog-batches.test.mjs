@@ -1,0 +1,67 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { Catalog } = require('../desktop/catalog.cjs');
+const { hash } = require('../desktop/library.cjs');
+const { SharedStorage, create } = require('../server/shared-storage.cjs');
+
+test('归档修订与独立修订共存，离线分支可合并且历史保留', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'qif-catalog-batch-'));
+  const catalog = new Catalog(root);
+  const folder = { id:'folder', kind:'folder', name:'原目录' };
+  const base = await catalog.save(folder);
+  const left = await catalog.save({...folder, name:'左端'}, [base.id]);
+  const dir = path.join(root, 'catalog', 'revisions');
+  const body = JSON.stringify({format:1, revisions:[base,left]});
+  const batch = path.join(dir, hash(body)+'.batch.json');
+  await fs.writeFile(batch, body);
+  assert.deepEqual((await new Catalog(root).scan()).warnings, []);
+  await fs.unlink(path.join(dir, base.id+'.json'));
+  await fs.unlink(path.join(dir, left.id+'.json'));
+  const other = new Catalog(root);
+  const remote = {...left, id:'offline-edit', payload:{...folder,name:'右端'}};
+  delete remote.checksum;
+  remote.checksum = hash(JSON.stringify(remote));
+  await fs.writeFile(path.join(dir,remote.id+'.json'), JSON.stringify(remote));
+  const snapshot = await other.scan();
+  assert.deepEqual(snapshot.warnings, []);
+  assert.equal(snapshot.records[0].conflict, true);
+  assert.equal(other.revisions.size, 3);
+  const merged = await other.save({...folder,name:'已合并'}, [left.id,remote.id]);
+  const reopened = new Catalog(root);
+  assert.equal((await reopened.scan()).records[0].revisionId, merged.id);
+  assert.equal(reopened.revisions.get(base.id).payload.name, '原目录');
+  await fs.writeFile(batch, body+' ');
+  assert.match((await reopened.scan()).warnings[0], /校验/);
+  assert.equal(reopened.snapshot.records[0].revisionId, merged.id);
+});
+
+test('共享服务从空缓存同步归档批次并可读取其引用的素材', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'qif-shared-batch-'));
+  const root = path.join(temp, 'project');
+  const {manifest} = await create(root, '归档项目');
+  const original = path.join(temp, 'sample.txt');
+  await fs.writeFile(original, 'asset content');
+  const catalog = new Catalog(root);
+  const asset = await catalog.importFile(original, '', '测试');
+  const revision = [...catalog.revisions.values()][0];
+  assert.equal(revision.payload.file, asset.file);
+  const body = JSON.stringify({format:1, revisions:[revision]});
+  const dir = path.join(root, 'catalog', 'revisions');
+  await fs.writeFile(path.join(dir, hash(body)+'.batch.json'), body);
+  await fs.unlink(path.join(dir, revision.id+'.json'));
+  const storage = new SharedStorage({store:{dir:path.join(temp,'client'),event(){}}}, {id:manifest.id,localPath:root});
+  t.after(()=>storage.close());
+  await storage.open();
+  assert.equal(storage.state.pendingFiles, 0);
+  const result = await new Catalog(storage.mirror).scan();
+  assert.deepEqual(result.warnings, []);
+  assert.equal(result.records[0].recordId, asset.id);
+  const cachedAsset = await storage.file('media', asset.file);
+  assert.equal(await fs.readFile(cachedAsset, 'utf8'), 'asset content');
+});

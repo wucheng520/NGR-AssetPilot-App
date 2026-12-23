@@ -1,0 +1,143 @@
+/*
+ * Light palette follows the local AssetPilot app/styles.css design tokens.
+ * Component values retain their original dark fallback; removing these light
+ * tokens restores the existing dark appearance, including lazy-loaded views.
+ * Future hosts can map --ui-* tokens without changing project data or logic.
+ */
+:root:not([data-theme="dark"]) {
+  --ui-bg: #f5f7f8;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #eef3f5;
+  --ui-hover: #e7eff1;
+  --ui-input: #ffffff;
+  --ui-rail: #eef3f5;
+  --ui-text: #1b2428;
+  --ui-muted: #607078;
+  --ui-line: #d9e1e5;
+  --ui-line-strong: #bccbd1;
+  --ui-primary: #177e89;
+  --ui-primary-strong: #0f646d;
+  --ui-primary-soft: #e4f2f2;
+  --ui-primary-border: #a6cbcf;
+  --ui-on-primary: #ffffff;
+  --ui-focus: rgba(23,126,137,.18);
+  --ui-selection: rgba(23,126,137,.13);
+  --ui-warning: #855611;
+  --ui-warning-bg: #fff7e8;
+  --ui-warning-line: #ead2a8;
+  --ui-danger: #b63d37;
+  --ui-danger-bg: #fff0ee;
+  --ui-danger-line: #edc5bf;
+  --ui-success: #2f855a;
+  --ui-success-bg: #edf7f1;
+  --ui-overlay: rgba(27,36,40,.34);
+  --ui-shadow: rgba(27,36,40,.10);
+  --ui-media-bg: #eef3f5;
+  --ui-scrollbar: #bccbd1;
+  --ui-scheme: light;
+}
+:root {
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+:root:not([data-theme="dark"]) body {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+:root:not([data-theme="dark"]) :is(button, input, select, textarea) {
+  border-radius: 8px;
+}
+:root:not([data-theme="dark"]) button:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+}
+:root:not([data-theme="dark"]) ::selection { background: var(--ui-selection); }
+:root:not([data-theme="dark"]) .seek-shell {
+  background: var(--ui-line);
+  gap: 1px;
+}
+:root:not([data-theme="dark"]) .seek-rail { background: var(--ui-rail); }
+:root:not([data-theme="dark"]) .seek-top { background: var(--ui-surface); }
+:root:not([data-theme="dark"]) :is(.seek-tree, .seek-work, .seek-details) {
+  border-radius: 0;
+}
+:root:not([data-theme="dark"]) .seek-rail button.chosen,
+:root:not([data-theme="dark"]) .seek-tree .chosen,
+:root:not([data-theme="dark"]) .seek-detail-tabs .chosen {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-strong) !important;
+}
+:root:not([data-theme="dark"]) .seek-card { border-radius: 8px; }
+:root:not([data-theme="dark"]) .seek-folder-grid button {
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  border-radius: 8px;
+}
+:root:not([data-theme="dark"]) .seek-folder-grid svg { color: var(--ui-primary); }
+:root:not([data-theme="dark"]) .seek-folder-grid button:hover {
+  background: var(--ui-primary-soft);
+  border-color: var(--ui-primary-border);
+}
+:root:not([data-theme="dark"]) .seek-card-info b { font-weight: 600; }
+:root:not([data-theme="dark"]) .seek-details h3,
+:root:not([data-theme="dark"]) .team-dialog h2 { font-weight: 600; }
+:root:not([data-theme="dark"]) .seek-detail-tabs button {
+  background: transparent;
+  border-radius: 6px;
+}
+:root:not([data-theme="dark"]) .seek-detail-tabs button:hover { background: var(--ui-hover); }
+:root:not([data-theme="dark"]) .team-manager > nav { background: var(--ui-bg); }
+:root:not([data-theme="dark"]) .team-manager > nav button.active {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-strong);
+  font-weight: 600;
+}
+:root:not([data-theme="dark"]) .modal .primary,
+:root:not([data-theme="dark"]) .team-dialog .primary,
+:root:not([data-theme="dark"]) .seek-shell .primary,
+:root:not([data-theme="dark"]) .team-auth .primary {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+  border-color: var(--ui-primary);
+}
+:root:not([data-theme="dark"]) .modal .primary:hover,
+:root:not([data-theme="dark"]) .team-dialog .primary:hover,
+:root:not([data-theme="dark"]) .seek-shell .primary:hover { background: var(--ui-primary-strong); }
+.appearance-settings { display: grid; gap: 24px; padding: 28px; max-width: 790px; }
+.settings > .appearance-settings { padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+:root:not([data-theme="dark"]) :is(.seek-warning, .warning) { color:var(--ui-warning); }
+:root:not([data-theme="dark"]) :is(.notice, .conflict-notice, .conflict-badge) {
+  color:var(--ui-warning); background:var(--ui-warning-bg); border-color:var(--ui-warning-line);
+}
+:root:not([data-theme="dark"]) .lightbox { background:var(--ui-bg); }
+:root:not([data-theme="dark"]) .lightbox :is(button, small) { color:var(--ui-text); }
+.appearance-heading h3 { font-size: 19px; margin: 0 0 8px; font-weight: 650; }
+.appearance-heading p, .appearance-note { font-size: 12px; line-height: 1.7; color: var(--ui-muted, #a0a6ae); }
+.appearance-choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.appearance-settings .appearance-choice {
+  display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  white-space: normal; gap: 12px; padding: 12px 12px 16px; min-width: 0;
+  border: 2px solid var(--ui-line, #454a51); background: var(--ui-surface, #24272a);
+  color: var(--ui-text, #d1d8e1); border-radius: 12px;
+}
+.appearance-settings .appearance-choice:hover { background: var(--ui-surface, #292d31); border-color: var(--ui-primary-border, #7196c7); }
+.appearance-settings .appearance-choice[aria-pressed="true"] {
+  border-color: var(--ui-primary, #79b0ff);
+  box-shadow: 0 0 0 1px var(--ui-primary, #79b0ff);
+}
+.appearance-preview { display: flex; gap: 1px; height: 132px; border-radius: 6px; overflow: hidden; pointer-events: none; }
+/* Deliberately fixed swatches: show both themes regardless of the active one. */
+.appearance-preview.light { --sample-bg:#f5f7f8; --sample-side:#eef3f5; --sample-panel:#ffffff; --sample-line:#d9e1e5; --sample-accent:#177e89; background:#d9e1e5; }
+.appearance-preview.dark { --sample-bg:#202223; --sample-side:#202326; --sample-panel:#292d31; --sample-line:#41464c; --sample-accent:#79b0ff; background:#41464c; }
+.appearance-preview-rail { width: 27%; padding: 14px 8px; display:flex; flex-direction:column; gap:12px; background:var(--sample-side); }
+.appearance-preview-rail i { height: 5px; border-radius:3px; background:var(--sample-line); }
+.appearance-preview-rail i:first-child { background:var(--sample-accent); }
+.appearance-preview-main { flex:1; padding:14px; background:var(--sample-bg); }
+.appearance-preview-main > i { display:block; height:18px; border:1px solid var(--sample-line); border-radius:4px; background:var(--sample-panel); }
+.appearance-preview-main > span { display:flex; gap:6px; margin-top:16px; }
+.appearance-preview-main > span i { flex:1; height:47px; border:1px solid var(--sample-line); border-radius:4px; background:var(--sample-panel); }
+.appearance-choice-title { display:flex; gap:8px; align-items:center; padding:0 4px; font-size:14px; }
+.appearance-choice-title strong { flex:1; font-weight:600; }
+.appearance-choice[aria-pressed="true"] .appearance-choice-title { color:var(--ui-primary-strong, #a9ceff); }
+.appearance-choice-description { padding:0 4px; color:var(--ui-muted, #a0a6ae); font-size:12px; }
+@media(max-width:650px) { .appearance-settings { padding:20px 16px; } .appearance-choices { gap:12px; } .appearance-preview-main { padding:10px; } }
+@media(max-width:430px) { .appearance-choices { grid-template-columns:1fr; } }

@@ -3,7 +3,7 @@ import { bundledFinderComponentRoot } from "../services/bundled-finder-component
 import electronLog from "electron-log/main.js";
 import { appendFileSync, cpSync, existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { APP_URL } from "../shared/constants.mjs";
 import { DesktopError, errorCodeOnly } from "../shared/core.mjs";
 import { BackupFileService } from "../services/backup-files.mjs";
@@ -240,9 +240,12 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const bundledFinderRoot = app.isPackaged
     ? path.join(process.resourcesPath, "finder-builtin")
     : path.join(app.getAppPath(), ".local", "build", "finder-builtin");
-  const bundledFinderLock = await import("../../build/finder-builtin.lock.json", { with: { type: "json" } })
+  const bundledFinderManifest = app.isPackaged
+    ? new URL("../../build/finder-builtin.component.json", import.meta.url)
+    : pathToFileURL(path.join(bundledFinderRoot, "component.json"));
+  const bundledFinderLock = await import(bundledFinderManifest, { with: { type: "json" } })
     .then(module => module.default)
-    .catch(error => { if (error.code !== "ERR_MODULE_NOT_FOUND") throw error; });
+    .catch(error => { if (app.isPackaged || error.code !== "ERR_MODULE_NOT_FOUND") throw error; });
   const finderExtension = new InterfaceFinderExtension({
     componentRoot: app.isPackaged ? bundledFinderComponentRoot(userDataPath, process.resourcesPath) : e2eUserDataPath ? path.join(userDataPath, "finder-component-test") : undefined,
     bundledFinder: app.isPackaged || existsSync(path.join(bundledFinderRoot, "resources", "app.asar"))
