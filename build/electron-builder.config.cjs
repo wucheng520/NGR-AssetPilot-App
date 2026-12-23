@@ -114,7 +114,11 @@ module.exports = {
     output: path.join(projectRoot, ".local/artifacts", edition),
   },
   files: [
-    "desktop/**/*",
+    {
+      from: "desktop",
+      to: "desktop",
+      filter: ["**/*", "!services/test-secrets.mjs"],
+    },
     { from: finderManifest, to: "build/finder-builtin.component.json" },
     "app/**/*",
     "package.json",
