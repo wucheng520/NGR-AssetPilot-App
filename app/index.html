@@ -1886,7 +1886,7 @@
           <span class="local-tools-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6V3m8 3V3M5 8h14v3a7 7 0 0 1-14 0V8Zm7 10v3m-8-13h16"/></svg></span>
           <div class="local-tools-copy">
             <h3 id="localToolsMcpTitle">AI 连接（MCP）</h3>
-            <p>让本机 AI 客户端调用软件功能</p>
+            <p>Streamable HTTP · 供本机 AI 客户端连接</p>
           </div>
           <label class="local-tools-toggle">
             <input type="checkbox" id="localToolsMcp" aria-label="启用 MCP" />
@@ -1894,8 +1894,9 @@
         </div>
         <div class="local-tools-card-content" id="localToolsMcpConnect" hidden>
           <code id="localToolsMcpUrl" class="local-tools-address"></code>
+          <p id="localToolsAddressChanged" hidden>原端口已被占用，请在客户端更新地址和令牌。</p>
           <div class="local-tools-buttons">
-            <button type="button" class="primary-action" id="localToolsCopyGuide">复制给 AI</button>
+            <button type="button" class="primary-action" id="localToolsCopyConfig">复制连接配置</button>
             <button type="button" class="ghost-action" id="localToolsCopyUrl">复制地址</button>
             <button type="button" class="ghost-action" id="localToolsCopyToken">复制令牌</button>
             <button type="button" class="local-tools-text-action" id="localToolsRotate">重置令牌</button>
@@ -1904,9 +1905,10 @@
         <details class="local-tools-help">
           <summary>接入说明</summary>
           <ol>
-            <li>在本机 AI 客户端添加 Streamable HTTP 服务，填入地址和 Bearer 令牌。</li>
-            <li>点击「复制给 AI」，把调用说明粘贴到对话，再告诉 AI 要做什么。</li>
+            <li>在 AI 客户端添加 Streamable HTTP 服务。支持 JSON 配置的客户端可粘贴模板，再用复制的令牌替换 &lt;令牌&gt;。也可以手动填写地址和 Bearer 令牌。</li>
+            <li>保持 AI资源领航运行。客户端连上后即可调用工具。</li>
           </ol>
+          <button type="button" class="ghost-action" id="localToolsCopyGuide">复制调用说明</button>
         </details>
       </section>
       <button type="button" class="ghost-action local-tools-browser" id="localToolsBrowser">在浏览器打开本机网页</button>

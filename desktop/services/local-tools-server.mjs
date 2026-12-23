@@ -14,6 +14,7 @@ const SESSION_COOKIE = "ngr_local_web";
 const MAX_REQUEST_BYTES = 32 * 1024 * 1024;
 const SESSION_TTL = 12 * 60 * 60 * 1000;
 const PAIR_TTL = 60 * 1000;
+const DEFAULT_PORT = 5199;
 const TYPES = new Map(Object.entries({
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -87,11 +88,13 @@ async function sendStatic(response, root, relative) {
 }
 
 export class LocalToolsServer {
-  constructor({ port = 5199, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged }) {
-    Object.assign(this, { port, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged });
+  constructor({ port = DEFAULT_PORT, mcpSettingsStore, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged }) {
+    Object.assign(this, { port, mcpSettingsStore, webRoot, assets, getFinder, getDetectionSettings, showDesktop, onAccessChanged });
     this.webEnabled = false;
     this.mcpEnabled = false;
     this.token = secret();
+    this.addressChanged = false;
+    this.rotateForAddress = false;
     this.tickets = new Map();
     this.sessions = new Map();
     this.calls = new Set();
@@ -100,9 +103,29 @@ export class LocalToolsServer {
     this.transition = Promise.resolve();
   }
 
+  async restoreMcpSettings() {
+    const settings = await this.mcpSettingsStore?.get();
+    if (settings && Object.keys(settings).length) {
+      if (typeof settings.enabled !== "boolean" || !Number.isInteger(settings.port) || settings.port < 1024 || settings.port > 65535 ||
+          typeof settings.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(settings.token)) {
+        throw fail(409, "MCP 保存的连接设置无效，请重新启用 MCP");
+      }
+      this.port = settings.port;
+      this.token = settings.token;
+    }
+    if (settings?.enabled !== false) await this.setEnabled("mcp", true);
+  }
+
+  async saveMcpSettings(enabled, token = this.token) {
+    await this.mcpSettingsStore?.set({ enabled, token, port: this.activePort() });
+  }
+
   status() {
     const origin = "http://127.0.0.1:" + this.activePort();
-    return { webEnabled: this.webEnabled, mcpEnabled: this.mcpEnabled, webUrl: origin + "/", mcpUrl: origin + "/mcp" };
+    return {
+      webEnabled: this.webEnabled, mcpEnabled: this.mcpEnabled,
+      webUrl: origin + "/", mcpUrl: origin + "/mcp", addressChanged: this.addressChanged,
+    };
   }
 
   activePort() {
@@ -119,14 +142,25 @@ export class LocalToolsServer {
     }
     const operation = this.transition.then(async () => {
       if (this.disposed) throw fail(409, "本机服务已关闭");
-      if (enabled && !this.listener) await this.listen();
+      const startedListener = enabled && !this.listener;
+      if (startedListener) await this.listen();
+      try {
+        if (feature === "mcp") {
+          const token = this.rotateForAddress ? secret() : this.token;
+          await this.saveMcpSettings(enabled, token);
+          this.token = token;
+          this.rotateForAddress = false;
+        }
+      } catch (error) {
+        if (startedListener) await this.stop();
+        throw error;
+      }
       this[feature + "Enabled"] = enabled;
       if (!enabled && feature === "web") {
         this.tickets.clear();
         this.sessions.clear();
       }
-      if (!enabled && feature === "mcp") this.rotateToken();
-      else if (!enabled) this.cancelCalls(feature);
+      if (!enabled) this.cancelCalls(feature);
       if (!this.webEnabled && !this.mcpEnabled) await this.stop();
       await this.onAccessChanged?.(this.status());
       return this.status();
@@ -159,6 +193,8 @@ export class LocalToolsServer {
       if (error.code !== "EADDRINUSE" || this.port === 0) throw error;
       await listenOn(0);
       this.port = listener.address().port;
+      this.addressChanged = true;
+      this.rotateForAddress = true;
     }
     this.listener = listener;
   }
@@ -189,8 +225,28 @@ export class LocalToolsServer {
   }
 
   rotateToken() {
-    this.token = secret();
-    this.cancelCalls("mcp");
+    const operation = this.transition.then(async () => {
+      this.getToken();
+      const token = secret();
+      await this.saveMcpSettings(true, token);
+      this.token = token;
+      this.cancelCalls("mcp");
+    });
+    this.transition = operation.catch(() => {});
+    return operation;
+  }
+
+  mcpConfig() {
+    this.getToken();
+    return JSON.stringify({
+      mcpServers: {
+        "ngr-assetpilot": {
+          type: "http",
+          url: this.status().mcpUrl,
+          headers: { Authorization: "Bearer <令牌>" },
+        },
+      },
+    }, null, 2);
   }
 
   cancelCalls(feature) {
@@ -260,7 +316,7 @@ export class LocalToolsServer {
     return [
       "请通过 AI资源领航的本机 MCP 完成任务。",
       `地址：${this.status().mcpUrl}`,
-      "传输方式：Streamable HTTP。身份验证在 AI 客户端的 MCP 配置中填入 Authorization: Bearer <令牌>。用软件的「复制令牌」获取，重启软件后按需更新。",
+      "传输方式：Streamable HTTP。身份验证在 AI 客户端的 MCP 配置中填入 Authorization: Bearer <令牌>。用软件的「复制令牌」获取。重置令牌后请更新客户端配置。",
       "连接后先执行 tools/list，以当前清单为准，再用 tools/call 调用。若客户端已经加载 MCP 工具，可直接调用同名工具。",
       "图片任务：调用 grant_sources，等待我在桌面选择图片文件或文件夹。取消时停止。用返回的 sourceId 调用 start_naming 或 start_slice_check，再用 get_asset_job 查看结果。需导出命名副本时调用 export_named_copies，等待我选择导出位置。",
       ...finderGuide,

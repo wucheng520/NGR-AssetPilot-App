@@ -21,11 +21,13 @@ await sharp({ create: { width: 64, height: 64, channels: 3, background: "#057d87
 await sharp({ create: { width: 63, height: 63, channels: 3, background: "#c12a60" } })
   .jpeg().toFile(path.join(input, "fake.jpg"));
 const original = await fs.readFile(path.join(input, "icon_button.png"));
-const instance = await _electron.launch({
+const launchOptions = {
   executablePath: path.resolve(packagedExe || "node_modules/electron/dist/electron.exe"),
   args: packagedExe ? [] : [".", "--ngr-edition=test"],
   env: { ...process.env, NGR_E2E_USER_DATA: path.join(scratch, "profile") },
-});
+};
+const instance = await _electron.launch(launchOptions);
+let restarted;
 let browser;
 let client;
 try {
@@ -60,6 +62,9 @@ try {
   const token = await instance.evaluate(() => globalThis.ngrTestClipboard);
   const { mcpUrl } = await action("status");
   assert.ok(token);
+  const encrypted = await fs.readFile(path.join(scratch, "profile", "mcp-connection.v2.json"), "utf8");
+  assert.equal(JSON.parse(encrypted).protection, "electron-safe-storage");
+  assert.ok(!encrypted.includes(token));
 
   client = new Client({ name: "ngr-local-e2e", version: "1" });
   await client.connect(new StreamableHTTPClientTransport(new URL(mcpUrl), {
@@ -74,7 +79,14 @@ try {
     assert.equal(result.isError, undefined, JSON.stringify(result.content));
     return result.structuredContent;
   };
-  await desktop.getByRole("button", { name: "复制给 AI" }).click();
+  await desktop.getByRole("button", { name: "复制连接配置" }).click();
+  await desktop.getByRole("status").filter({ hasText: "连接配置已复制" }).waitFor();
+  const config = await instance.evaluate(() => JSON.parse(globalThis.ngrTestClipboard).mcpServers["ngr-assetpilot"]);
+  assert.equal(config.url, mcpUrl);
+  assert.equal(config.type, "http");
+  assert.equal(config.headers.Authorization, "Bearer <令牌>");
+  await desktop.getByText("接入说明", { exact: true }).click();
+  await desktop.getByRole("button", { name: "复制调用说明" }).click();
   await desktop.getByRole("status").filter({ hasText: "调用说明已复制" }).waitFor();
   const guide = await instance.evaluate(() => globalThis.ngrTestClipboard);
   assert.ok(guide.includes(mcpUrl));
@@ -196,10 +208,29 @@ try {
   assert.equal((await fetch(new URL("api/session", initial.webUrl))).status, 404);
   await action("rotateToken");
   await assert.rejects(client.listTools());
+  await desktop.getByRole("button", { name: "复制令牌" }).click();
+  await desktop.getByRole("status").filter({ hasText: "令牌已复制" }).waitFor();
+  const rotatedToken = await instance.evaluate(() => globalThis.ngrTestClipboard);
+  assert.notEqual(rotatedToken, token);
+  await client.close();
+  await instance.close();
+
+  restarted = await _electron.launch(launchOptions);
+  const reopened = await restarted.firstWindow();
+  const restored = await reopened.evaluate(() => window.ngrDesktop.localTools.action({ action: "status" }));
+  assert.equal(restored.mcpUrl, mcpUrl);
+  assert.equal(restored.mcpEnabled, true);
+  assert.equal(restored.webEnabled, false);
+  client = new Client({ name: "ngr-local-restart-test", version: "1" });
+  await client.connect(new StreamableHTTPClientTransport(new URL(restored.mcpUrl), {
+    requestInit: { headers: { Authorization: "Bearer " + rotatedToken } },
+  }));
+  assert.ok((await client.listTools()).tools.length);
   console.log(JSON.stringify({ packaged: Boolean(packagedExe), browser: true, mcpUrl, mcpTools: names,
-    finderEditing: true, pngDetection: true, namingExport: true, sourcePreserved: true }));
+    mcpConfigurationRestored: true, finderEditing: true, pngDetection: true, namingExport: true, sourcePreserved: true }));
 } finally {
   await client?.close().catch(() => {});
   await browser?.close().catch(() => {});
+  await restarted?.close().catch(() => {});
   await instance.close().catch(() => {});
 }

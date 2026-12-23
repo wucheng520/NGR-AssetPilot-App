@@ -318,6 +318,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const localAssets = createLocalAssetTools({ dialog, getWindow: () => mainWindow, runRenderer: localAssetRpc.run });
   const localTools = new LocalToolsServer({
     webRoot: appRoot,
+    mcpSettingsStore: new CredentialStore({ safeStorage, userDataPath, fileName: "mcp-connection.v2.json" }),
     getDetectionSettings: signal => localAssetRpc.run("browser_detection_settings", {}, { signal }),
     showDesktop: async finder => {
       if (finder) return finderExtension.open();
@@ -359,8 +360,9 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
           break;
         case "copyUrl": clipboard.writeText(localTools.status().mcpUrl); break;
         case "copyToken": clipboard.writeText(localTools.getToken()); break;
+        case "copyMcpConfig": clipboard.writeText(localTools.mcpConfig()); break;
         case "copyMcpGuide": clipboard.writeText(await localTools.mcpGuide()); break;
-        case "rotateToken": localTools.rotateToken(); break;
+        case "rotateToken": await localTools.rotateToken(); break;
         default: throw new DesktopError("LOCAL_TOOLS_ACTION_INVALID", "未知的本机服务操作");
       }
       return localTools.status();
@@ -374,7 +376,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     localAssetRpc.dispose();
     await Promise.allSettled([localAssets.dispose(), finderExtension.dispose()]);
   });
-  await localTools.setEnabled("mcp", true).catch(error => {
+  await localTools.restoreMcpSettings().catch(error => {
     runtimeLogger.warn("mcp-start-failed", { code: errorCodeOnly(error) });
   });
   const keepAwake = new KeepAwakeService({ userDataPath, powerSaveBlocker: electron.powerSaveBlocker, powerMonitor: electron.powerMonitor });
