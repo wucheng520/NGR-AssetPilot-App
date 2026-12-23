@@ -4,8 +4,9 @@
     {
       "id": "quick-interface-finder",
       "name": "快速找界面",
-      "repository": "wucheng520/lingtu-interface-finder-releases",
-      "downloadUrl": "https://github.com/wucheng520/lingtu-interface-finder-releases/releases/latest",
+      "repository": "wucheng520/NGR-AssetPilot-App",
+      "releaseTag": "finder-v0.7.5",
+      "downloadUrl": "https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/finder-v0.7.5",
       "verifiedVersion": "0.7.0",
       "integration": "hosted",
       "hostApi": 1,
@@ -14,7 +15,7 @@
       "verifiedAt": "2026-10-24",
       "registrationFromVersion": "0.5.6",
       "publicHostInstallerBuilt": true,
-      "publicDownloadAvailable": false,
+      "publicDownloadAvailable": true,
       "verificationScope": {
         "hostSourceVersion": "3.0.18",
         "electronVersion": "43.4.1",
@@ -27,7 +28,7 @@
         "hostPackagedVersion": "3.0.18",
         "productionPackageRuntimeValidated": true
       },
-      "decision": "宿主 3.0.18 生产包已通过真实 0.7.0 扩展 ZIP 验收，兼容并沿用原扩展，无需同步升版。扩展与模型独立分发，不随主安装器附带；扩展尚未提供公开下载，GitHub 公开的旧独立版不能作为扩展导入。"
+      "decision": "0.7.0 已通过兼容验证，公开资源为 0.7.5，需单独验证兼容性。"
     }
   ]
 }

@@ -244,7 +244,7 @@ test("已安装包中的目录联接不进入校验或执行", async (t) => {
 
 test("版本检查保留已验证记录，离线不声称公开发布成功", async (t) => {
   const f = await fixture(t); const manifestPath = path.join(f.root, "extensions.json");
-  await fs.writeFile(manifestPath, JSON.stringify({ extensions: [{ id: "quick-interface-finder", name: "快速找界面", repository: "wucheng520/lingtu-interface-finder-releases", verifiedVersion: "0.5.6", downloadUrl: "https://github.com/wucheng520/lingtu-interface-finder-releases/releases/latest" }] }));
+  await fs.writeFile(manifestPath, JSON.stringify({ extensions: [{ id: "quick-interface-finder", name: "快速找界面", repository: "wucheng520/NGR-AssetPilot-App", verifiedVersion: "0.5.6", downloadUrl: "https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/finder-v0.7.5" }] }));
   const report = await checkExtensions({ manifestPath, fetchImpl: async () => { throw Error("offline"); } });
   assert.equal(report.extensions[0].checkState, "unchecked"); assert.equal(report.extensions[0].verifiedVersion, "0.5.6"); assert.match(extensionReleaseNotes(report), /未检查/);
 });
@@ -320,7 +320,7 @@ test("空闲状态只读安装元信息，不遍历载荷；打开前仍完整�
 
 
 test("未公开的扩展仅链接项目页，不能把旧独立版标成扩展下载", () => {
-  const report = { extensions: [{ name: "快速找界面", verifiedVersion: "0.7.0", publishedVersion: "0.5.7", checkState: "checked", message: "版本不同", publicDownloadAvailable: false, downloadUrl: "https://github.com/wucheng520/lingtu-interface-finder-releases/releases/latest" }] };
+  const report = { extensions: [{ name: "快速找界面", verifiedVersion: "0.7.0", publishedVersion: "0.5.7", checkState: "checked", message: "版本不同", publicDownloadAvailable: false, downloadUrl: "https://github.com/wucheng520/NGR-AssetPilot-App/releases/tag/finder-v0.7.5" }] };
   const notes = extensionReleaseNotes(report);
   assert.match(notes, /尚未公开下载/);
   assert.match(notes, /旧独立版不能导入/);
@@ -382,4 +382,14 @@ test("Finder inference reuses one hosted runtime without the local web service",
   assert.deepEqual(calls, ["status", { text: "设置界面" }]);
   await manager.dispose();
   assert.equal(calls.at(-1), "dispose");
+});
+
+test("扩展检查使用独立资源标签", async () => {
+  let endpoint;
+  const report = await checkExtensions({ fetchImpl: async url => {
+    endpoint = url;
+    return { ok: true, json: async () => ({ tag_name: "finder-v0.7.5" }) };
+  } });
+  assert.equal(endpoint, "https://api.github.com/repos/wucheng520/NGR-AssetPilot-App/releases/tags/finder-v0.7.5");
+  assert.equal(report.extensions[0].publishedVersion, "0.7.5");
 });

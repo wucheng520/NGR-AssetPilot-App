@@ -10,7 +10,7 @@ const source = Object.freeze({
   version: '0.7.5-win32-x64',
   bytes: 304240177,
   sha256: '35ca7990d09b4bb2464d99ce3bcb38927e4c0ec89cab0d095897020577fd7159',
-  url: 'https://github.com/907609732/lingtu-interface-finder-releases/releases/download/v0.7.5/quick-interface-finder-0.7.5-extension.zip',
+  url: 'https://github.com/wucheng520/NGR-AssetPilot-App/releases/download/finder-v0.7.5/quick-interface-finder-0.7.5-extension.zip',
 });
 const required = ['worker/python.exe', 'worker/main.py', 'media-tools/ffmpeg.exe', 'media-tools/ffprobe.exe'];
 const installs = new Map();
