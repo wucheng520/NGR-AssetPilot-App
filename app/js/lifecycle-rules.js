@@ -73,7 +73,12 @@ function initializeSettingsNavigation() {
       button.type = "button";
       button.dataset.settingsView = target;
       button.textContent = label;
-      button.addEventListener("click", () => showView(target));
+      button.addEventListener("click", () => {
+        if (currentViewName === target) return;
+        showView(target);
+        window.scrollTo(0, 0);
+        els.views[target].querySelector('.settings-tabs [aria-current="page"]')?.focus({ preventScroll: true });
+      });
       navigation.appendChild(button);
     }
     view.prepend(navigation);

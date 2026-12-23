@@ -5375,6 +5375,10 @@ button:disabled {
 .prefix-library-add-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .prefix-library-add-row input { min-height: 42px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; }
 
+html:has(.view.active > .settings-tabs) { scrollbar-gutter: stable; }
+
+.rules-view,
+.detection-settings-view,
 .general-settings-view,
 .api-settings-view,
 .feature-test-view,
