@@ -18,6 +18,7 @@ import { createLocalAssetRendererRpc } from "../services/local-asset-renderer-rp
 import { createBundledFinder } from "../services/finder-builtin.mjs";
 import { ArtHubFolders } from "../services/arthub-folders.mjs";
 import { NetworkClient } from "../services/network-client.mjs";
+import { FigmaSync } from "../services/figma-sync.mjs";
 import { NetworkDiagnosticsService } from "../services/network-diagnostics-service.mjs";
 import { OfflineTranslationService } from "../services/offline-translation/service.mjs";
 import { createOnnxInstaller } from "../services/onnx-installer.mjs";
@@ -285,6 +286,15 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     },
   });
   await networkDiagnostics.initialize();
+  const figmaSync = new FigmaSync({
+    root: app.getPath("userData"), safeStorage,
+    fetch: (url, options) => net.fetch(url, options),
+    choose: async () => {
+      const result = await dialog.showOpenDialog(mainWindow, { title: "保存画板效果图", properties: ["openDirectory", "createDirectory"] });
+      return result.filePaths[0];
+    },
+  });
+  await figmaSync.start();
   const onnxComponent = app.isPackaged ? createOnnxInstaller(
     path.join(process.resourcesPath, "rt", "onnxruntime"),
     net.fetch.bind(net),
@@ -421,6 +431,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
     const results = await Promise.allSettled([
       Promise.resolve().then(() => localImageSearch.dispose()),
       Promise.resolve().then(() => networkClient.dispose()),
+      figmaSync.dispose(),
       Promise.resolve().then(() => networkDiagnostics.dispose()),
       Promise.resolve().then(() => offlineTranslation.dispose()),
       Promise.resolve().then(() => backupService.dispose?.()),
@@ -464,6 +475,7 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
 
   const environmentInfo = () => ({
     platform: process.platform,
+    localUserName: process.env.USERNAME?.trim() || process.env.USER?.trim() || "",
     arch: process.arch,
     version: app.getVersion(),
     isPackaged: app.isPackaged,
@@ -478,11 +490,13 @@ export async function runDesktopApp({ edition = "dev" } = {}) {
   const disposeIpc = registerDesktopIpc({
     ipcMain,
     dialog,
+    clipboard,
     shell,
     getWindow: () => mainWindow,
     credentialStore,
     providerRegistry,
     networkClient,
+    figmaSync,
     networkDiagnostics,
     offlineTranslation,
     onnxComponent,

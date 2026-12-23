@@ -242,6 +242,13 @@ async function restoreNamingWorkspaceFromStorage() {
       };
     });
 
+    const uncheckedAssets = restoredSessions.flatMap((session) => (
+      session.assets.filter((asset) => typeof asset.formatIssueMessage !== "string")
+    ));
+    await mapWithConcurrency(uncheckedAssets, async (asset) => {
+      asset.formatIssueMessage = await getNamingFormatIssueMessage(asset.file);
+    });
+
     namingSessions = restoredSessions;
     activeNamingSessionId = restoredSessions.some((session) => session.id === snapshot.activeNamingSessionId)
       ? snapshot.activeNamingSessionId

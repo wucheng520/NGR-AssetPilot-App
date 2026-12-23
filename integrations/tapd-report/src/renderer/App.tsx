@@ -348,6 +348,34 @@ export default function App() {
     setSaving(false);
     return saved === true;
   }
+  async function saveWorkDate(sourceKeys: string[], previousDate: string, date: string) {
+    if (busy || saving || !validDate(date) || date === previousDate) return;
+
+    const overrides: Record<string, Override> = {};
+    for (const item of included) {
+      if (!sourceKeys.includes(item.key) || !item.dates.includes(previousDate)) continue;
+      const dates = [...new Set(item.dates.map((value) => value === previousDate ? date : value))].sort();
+      const lockedUnits = state.overrides[item.key]?.lockedUnits;
+      const patch: Override = { dates };
+      if (lockedUnits?.[previousDate] !== undefined) {
+        const { [previousDate]: movedUnits, ...remainingUnits } = lockedUnits;
+        patch.lockedUnits = { ...remainingUnits, [date]: remainingUnits[date] ?? movedUnits };
+      }
+      overrides[item.key] = patch;
+    }
+
+    if (!Object.keys(overrides).length) return;
+    setSaving(true);
+    setNotice("");
+    setSavedPath("");
+    await run(async () => {
+      setState(await window.tapd.save({ overrides }));
+    }, date < period.start || date > period.end
+      ? "工作日期已保存，新日期不在当前报表范围内"
+      : "工作日期已保存，报表已更新");
+    setSaving(false);
+  }
+
   function levelSelect(item: PreparedItem) {
     return (
       <LevelEditor
@@ -793,10 +821,27 @@ export default function App() {
               role="tab"
               aria-selected={view === "monthly"}
               aria-controls="monthly-preview"
+              aria-description={pending.length ? `${pending.length} 项待人工确认` : undefined}
               id="monthly-tab"
-              onClick={() => setView("monthly")}
+              onClick={() => {
+                setView("monthly");
+                if (pending.length) {
+                  setShowAllLevels(false);
+                  setConfirmOpen(true);
+                  requestAnimationFrame(() => {
+                    document.getElementById("report-confirmations")?.scrollIntoView({ block: "nearest" });
+                  });
+                }
+              }}
             >
               月报行预览
+              {pending.length > 0 && (
+                <span
+                  className="tab-pending-dot"
+                  aria-hidden="true"
+                  title={`${pending.length} 项待人工确认`}
+                />
+              )}
             </button>
             <button
               role="tab"
@@ -901,8 +946,18 @@ export default function App() {
                 {report.entries.map((e) => (
                   <tr key={e.key}>
                     <td>
-                      {e.dates[0]}
-                      {e.dates.length > 1 && <> 至 {e.dates.at(-1)}</>}
+                      <div className="work-date-editors">
+                        {e.dates.map((date) => (
+                          <input
+                            key={date}
+                            type="date"
+                            aria-label={`${e.title} 工作日期 ${date}`}
+                            value={date}
+                            disabled={busy || saving}
+                            onChange={(event) => void saveWorkDate(e.sourceKeys, date, event.target.value)}
+                          />
+                        ))}
+                      </div>
                     </td>
                     <td>
                       <span className="item-category">

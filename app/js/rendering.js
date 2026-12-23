@@ -7,9 +7,11 @@ function renderAssetList() {
   renderNamingSessionList();
   syncSelectAllControl();
   syncAssetWorkspaceMode();
+  els.assetUploadPrompt.hidden = assets.length > 0;
+  els.assetList.hidden = !assets.length;
+  if (assets.length) closeCompactActionMenu(els.uploadSourceMenu);
   if (!assets.length) {
-    els.assetList.className = "asset-list-body empty-state";
-    els.assetList.textContent = "请先上传切图文件夹";
+    els.assetList.replaceChildren();
     renderAlbumEditorPanel();
     return;
   }
@@ -39,7 +41,7 @@ function renderAssetList() {
   renderedAssets.forEach((asset) => {
     const row = document.createElement("div");
     const duplicateStatus = getDuplicateStatus(asset, duplicateContext);
-    row.className = "asset-item" + (asset.dimensionIssue || asset.namingStatus === "failed" ? " has-issue" : duplicateStatus.hasIssue ? " has-duplicate" : asset.dimensionWarning ? " has-warning" : "") + (asset.id === selectedId ? " active" : "");
+    row.className = "asset-item" + (asset.formatIssueMessage || asset.dimensionIssue || asset.namingStatus === "failed" ? " has-issue" : duplicateStatus.hasIssue ? " has-duplicate" : asset.dimensionWarning ? " has-warning" : "") + (asset.id === selectedId ? " active" : "");
     row.dataset.assetId = asset.id;
     row.addEventListener("click", (event) => {
       if (event.target.closest(".asset-meta") && window.getSelection?.().toString().trim()) return;
@@ -87,6 +89,7 @@ function renderAssetList() {
     const statusHint = document.createElement("em");
     statusHint.textContent = asset.statusMessage || "";
     text.append(beforeName, afterName, resolution, sizeCategory, dimensionCheck, duplicateCheck, historyLine, status, statusHint);
+    dimensionCheck.before(createNamingFormatLine(asset));
 
     const editor = document.createElement("div");
     editor.className = "inline-editor";
@@ -251,7 +254,7 @@ function renderAlbumAssetList(visibleAssets, duplicateContext = buildDuplicateSt
 function createAlbumAssetCard(asset, duplicateContext = buildDuplicateStatusContext()) {
   const card = document.createElement("article");
   const duplicateStatus = getDuplicateStatus(asset, duplicateContext);
-  card.className = "album-card" + (asset.id === selectedId ? " active" : "") + (asset.dimensionIssue || asset.namingStatus === "failed" ? " has-issue" : duplicateStatus.hasIssue ? " has-duplicate" : asset.dimensionWarning ? " has-warning" : "");
+  card.className = "album-card" + (asset.id === selectedId ? " active" : "") + (asset.formatIssueMessage || asset.dimensionIssue || asset.namingStatus === "failed" ? " has-issue" : duplicateStatus.hasIssue ? " has-duplicate" : asset.dimensionWarning ? " has-warning" : "");
   card.dataset.assetId = asset.id;
   card.tabIndex = 0;
   const select = document.createElement("input");
@@ -292,6 +295,7 @@ function createAlbumAssetCard(asset, duplicateContext = buildDuplicateStatusCont
   duplicateHint.textContent = duplicateStatus.hasIssue ? duplicateStatus.message : "";
   duplicateHint.hidden = !duplicateStatus.hasIssue;
   body.append(original, exportName, status, duplicateHint);
+  if (asset.formatIssueMessage) body.append(createNamingFormatLine(asset));
   const open = () => {
     selectedId = asset.id;
     albumEditorOpen = true;
@@ -386,6 +390,7 @@ function renderAlbumEditorPanel() {
   duplicateNotice.textContent = duplicateStatus.hasIssue ? duplicateStatus.message : "";
   duplicateNotice.hidden = !duplicateStatus.hasIssue;
   info.append(output, meta, status, duplicateNotice);
+  if (asset.formatIssueMessage) info.append(createNamingFormatLine(asset));
   preview.append(image, info);
   els.albumEditorPanel.append(head, preview, createAlbumNamingEditor(asset, output));
   syncAssetWorkspaceMode();
@@ -630,14 +635,21 @@ function getVisibleAssets(duplicateContext = buildDuplicateStatusContext()) {
 }
 
 function isNamingAssetProblem(asset, duplicateContext = buildDuplicateStatusContext()) {
-  return Boolean(asset.dimensionIssue || asset.namingStatus === "failed" || getDuplicateStatus(asset, duplicateContext).hasIssue);
+  return Boolean(asset.formatIssueMessage || asset.dimensionIssue || asset.namingStatus === "failed" || getDuplicateStatus(asset, duplicateContext).hasIssue);
+}
+
+function createNamingFormatLine(asset) {
+  const line = createMetaLine("格式检查", asset.formatIssueMessage || "通过");
+  line.classList.add("full-line");
+  line.classList.toggle("warning-line", Boolean(asset.formatIssueMessage));
+  return line;
 }
 
 function applyNamingStatusBadge(badge, asset, duplicateStatus = getDuplicateStatus(asset)) {
   const hasDuplicate = duplicateStatus.kind === "batch";
-  badge.className = `${badge.classList.contains("album-card-status") ? "status-badge album-card-status" : "status-badge"} status-${hasDuplicate ? "duplicate" : getAssetStatus(asset)}`;
-  badge.textContent = hasDuplicate ? "重复命名" : getAssetStatusText(asset);
-  badge.title = hasDuplicate ? duplicateStatus.message : "";
+  badge.className = `${badge.classList.contains("album-card-status") ? "status-badge album-card-status" : "status-badge"} status-${asset.formatIssueMessage ? "failed" : hasDuplicate ? "duplicate" : getAssetStatus(asset)}`;
+  badge.textContent = asset.formatIssueMessage ? "格式错误" : hasDuplicate ? "重复命名" : getAssetStatusText(asset);
+  badge.title = asset.formatIssueMessage || (hasDuplicate ? duplicateStatus.message : "");
 }
 
 function syncDuplicateNameIndicators() {
@@ -649,7 +661,7 @@ function syncDuplicateNameIndicators() {
     const asset = assets.find((item) => String(item.id) === node.dataset.assetId);
     if (!asset) return;
     const duplicateStatus = getDuplicateStatus(asset, duplicateContext);
-    node.classList.toggle("has-duplicate", duplicateStatus.hasIssue && !asset.dimensionIssue);
+    node.classList.toggle("has-duplicate", duplicateStatus.hasIssue && !asset.formatIssueMessage && !asset.dimensionIssue);
     const duplicateLine = node.querySelector(".duplicate-check-line");
     if (duplicateLine) {
       duplicateLine.querySelector("strong").textContent = duplicateStatus.message;

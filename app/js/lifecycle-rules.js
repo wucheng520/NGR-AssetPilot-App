@@ -261,6 +261,7 @@ function bindNavigation() {
   els.rulesEntry.addEventListener("click", openContextSettings);
   els.workEntry.addEventListener("click", () => showView("work"));
   els.detectEntry.addEventListener("click", () => showView("detect"));
+  bindFigmaPromptLibrary();
   els.localImageSearchEntry.addEventListener("click", () => showView("localImageSearch"));
   els.dailyReportEntry.addEventListener("click", () => showView("dailyReport"));
   els.tapdReportEntry?.addEventListener("click", async () => {
@@ -320,6 +321,8 @@ function showView(name) {
     rules: "配置项目命名规则、知识库和方案模板；API 服务在独立页签管理。",
     work: "填写当前界面工程名，上传切图后可在每张图片旁边直接改名。",
     detect: "上传切图文件夹，按项目组规则检测分辨率是否符合规范。",
+    figmaAiSkill: "复制提示词，在 Figma AI 中使用。",
+    figmaPromptTutorial: "Figma AI 拼接与命名教程",
     detectionSettings: "单独配置 UI 切图检测项目组和分辨率参数。",
     localImageSearch: "截图粘贴、图片或中英文文字搜索本地相似素材；图片和查询均不上传。",
     dailyReport: "粘贴整月日报，自动分类、核对工时并生成可复制或导出的提单表。",
@@ -349,6 +352,10 @@ function openContextSettings() {
 }
 
 function navigateBack() {
+  if (currentViewName === "figmaPromptTutorial") {
+    showView("figmaAiSkill");
+    return;
+  }
   if (["rules", "detectionSettings", "generalSettings", "localImageSearchSettings", "apiSettings", "featureTest"].includes(currentViewName)) {
     showView(settingsReturnView || "home");
     return;
@@ -430,8 +437,8 @@ const guideSteps = [
   {
     view: "work",
     selector: "#uploadDropZone",
-    title: "上传切图和参考图",
-    text: "把文件夹拖进上传区域，或者补充上传单张图片；参考效果图会辅助 AI 理解界面语义。",
+    title: "导入切图",
+    text: "将图片或文件夹拖入待处理图片区。空列表也可以点击上传切图来选择图片或文件夹。",
   },
   {
     view: "work",

@@ -1,6 +1,7 @@
 import channels from "../shared/ipc-channels.cjs";
 import { DesktopError, isPlainRecord, publicError } from "../shared/core.mjs";
 import { isAllowedExternalUrl, isTrustedAppUrl } from "./security.mjs";
+import { handleFigmaPromptWorkbook } from "../services/figma-prompt-workbook.mjs";
 
 const AUDITED_CHANNELS = new Map([
   [channels.providersUpsert, "provider-upsert"],
@@ -53,11 +54,13 @@ function auditDetails(...values) {
 export function registerDesktopIpc({
   ipcMain,
   dialog,
+  clipboard,
   shell,
   getWindow,
   credentialStore,
   providerRegistry,
   networkClient,
+  figmaSync,
   networkDiagnostics,
   offlineTranslation,
   onnxComponent,
@@ -137,6 +140,7 @@ export function registerDesktopIpc({
   handle(channels.providersImportLegacy, async (_event, payload) => providerRegistry.importLegacy(payload));
   handle(channels.networkRequest, async (event, payload) => networkClient.request(payload, event.sender.id));
   handle(channels.networkCancel, async (event, payload) => networkClient.cancel(payload, event.sender.id));
+  handle(channels.figmaSync, (_event, payload) => figmaSync.request(payload));
   handle(channels.diagnosticsListCatalog, async () => networkDiagnostics.listCatalog());
   handle(channels.diagnosticsListCustomTargets, async () => networkDiagnostics.listCustomTargets());
   handle(channels.diagnosticsUpsertCustomTarget, async (_event, payload) => networkDiagnostics.upsertCustomTarget(payload));
@@ -245,6 +249,13 @@ export function registerDesktopIpc({
   });
   handle(channels.filesWriteFile, async (event, payload) => directoryTokens.writeFile(payload, event.sender.id));
   handle(channels.dailyReportExport, async (_event, payload) => dailyReport.export(payload));
+  handle(channels.figmaPromptWorkbook, (_event, payload) => handleFigmaPromptWorkbook(dialog, getWindow(), payload));
+  handle(channels.clipboardWriteText, (_event, text) => {
+    if (typeof text !== "string" || !text.trim() || text.length > 32767) {
+      throw new DesktopError("CLIPBOARD_TEXT_INVALID", "复制内容为空或过长");
+    }
+    clipboard.writeText(text);
+  });
   handle(channels.tapdReportOpen, async () => tapdReport.open());
   handle(channels.finderExtensionStatus, async () => finderExtension.status());
   handle(channels.finderExtensionDetect, async () => finderExtension.detect());

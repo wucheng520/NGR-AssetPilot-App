@@ -15,7 +15,7 @@ try {
   const findFinder = () => instance.windows().find(page => page.url().includes('finder-builtin'));
   const windowState = () => instance.evaluate(({ BrowserWindow }) => {
     const finder = BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('finder-builtin'));
-    return finder ? { visible: finder.isVisible() } : null;
+    return finder ? { visible: finder.isVisible(), maximized: finder.isMaximized(), fullscreen: finder.isFullScreen(), minimizable: finder.isMinimizable(), maximizable: finder.isMaximizable(), closable: finder.isClosable() } : null;
   });
   async function waitUntil(check, label) {
     const deadline = Date.now() + 15000;
@@ -30,11 +30,47 @@ try {
     await host.waitForFunction(() => typeof window.ngrDesktop?.finderExtension?.open === 'function');
     await host.evaluate(() => window.ngrDesktop.finderExtension.open());
     const finder = await waitUntil(findFinder, 'Finder page did not open');
-    await finder.waitForFunction(() => document.body.innerText.includes('我的资料库'));
+    await finder.locator('body').waitFor({ state: 'visible' });
     await waitUntil(async () => (await windowState())?.visible, 'Finder window did not become visible');
+    assert.deepEqual(await windowState(), {
+      visible: true, maximized: true, fullscreen: false,
+      minimizable: true, maximizable: true, closable: true,
+    });
     return finder;
   };
-  await open();
+  const finder = await open();
+  await finder.getByRole('button', { name: '添加工作区', exact: true }).waitFor({ timeout: 5000 });
+  assert.deepEqual(await finder.getByRole('button').allTextContents(), ['添加工作区', '创建工作区']);
+  await instance.evaluate(({ dialog }) => {
+    dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] });
+  });
+  assert.equal(await finder.evaluate(() => window.quickUI.chooseLibrary()), null);
+  assert.equal(await finder.evaluate(() => window.quickUI.createLibrary()), null);
+  const workspace = path.join(profile, 'layout-workspace');
+  await fs.mkdir(workspace);
+  await instance.evaluate(({ dialog }, folder) => {
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+  }, workspace);
+  await finder.getByRole('button', { name: '创建工作区' }).click();
+  const layout = finder.getByRole('button', { name: '布局', exact: true });
+  await layout.waitFor();
+  assert.equal(await finder.getByRole('button', { name: '字段', exact: true }).count(), 0);
+  const menu = finder.locator('#seek-layout-menu');
+  await layout.click();
+  await menu.getByRole('button', { name: '卡片', exact: true }).click();
+  await menu.waitFor({ state: 'hidden' });
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '卡片', exact: true }).getAttribute('aria-pressed'), 'true');
+  await menu.getByText('显示字段', { exact: true }).click();
+  await menu.getByRole('checkbox', { name: '文件大小', exact: true }).waitFor();
+  await menu.getByRole('button', { name: '表格', exact: true }).click();
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '表格', exact: true }).getAttribute('aria-pressed'), 'true');
+  await menu.getByRole('button', { name: '资料表', exact: true }).click();
+  await layout.click();
+  assert.equal(await menu.getByRole('button', { name: '资料表', exact: true }).getAttribute('aria-pressed'), 'true');
+  await finder.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
   await instance.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('finder-builtin')).close());
   // Shared inference can retain an invisible Finder window after it is closed.

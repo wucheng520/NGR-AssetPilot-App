@@ -23,6 +23,7 @@ const channels = Object.freeze({
   providersImportLegacy: "ngr:providers:import-legacy",
   networkRequest: "ngr:network:request",
   networkCancel: "ngr:network:cancel",
+  figmaSync: "ngr:figma:sync",
   diagnosticsListCatalog: "ngr:diagnostics:list-catalog",
   diagnosticsListCustomTargets: "ngr:diagnostics:list-custom-targets",
   diagnosticsUpsertCustomTarget: "ngr:diagnostics:upsert-custom-target",
@@ -39,6 +40,8 @@ const channels = Object.freeze({
   filesSelectExportDirectory: "ngr:files:select-export-directory",
   filesWriteFile: "ngr:files:write-file",
   dailyReportExport: "ngr:daily-report:export",
+  figmaPromptWorkbook: "ngr:figma-prompts:workbook",
+  clipboardWriteText: "ngr:clipboard:write-text",
   tapdReportOpen: "ngr:tapd-report:open",
   backupBeginExport: "ngr:backup:begin-export",
   backupWriteExportChunk: "ngr:backup:write-export-chunk",
@@ -163,6 +166,7 @@ const api = deepFreeze({
     request: (request) => invoke(channels.networkRequest, request),
     cancel: (request) => invoke(channels.networkCancel, request),
   },
+  figmaSync: (request) => invoke(channels.figmaSync, request),
   diagnostics: {
     listCatalog: () => invoke(channels.diagnosticsListCatalog),
     listCustomTargets: () => invoke(channels.diagnosticsListCustomTargets),
@@ -183,6 +187,7 @@ const api = deepFreeze({
   files: {
     selectExportDirectory: () => invoke(channels.filesSelectExportDirectory),
     writeFile: (request) => invoke(channels.filesWriteFile, request),
+    figmaPromptWorkbook: (request) => invoke(channels.figmaPromptWorkbook, request),
   },
   backup: {
     beginExport: (request) => invoke(channels.backupBeginExport, request),
@@ -203,6 +208,9 @@ const api = deepFreeze({
   },
   dailyReport: {
     export: (request) => invoke(channels.dailyReportExport, request),
+  },
+  clipboard: {
+    writeText: (text) => invoke(channels.clipboardWriteText, text),
   },
   tapdReport: {
     open: () => invoke(channels.tapdReportOpen),

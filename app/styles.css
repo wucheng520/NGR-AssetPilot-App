@@ -1315,16 +1315,6 @@ button:disabled {
   color: var(--danger);
 }
 
-.upload-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 8px;
-  border: 1px dashed transparent;
-  border-radius: 8px;
-}
-
 .upload-panel {
   min-height: 82px;
   padding: 12px;
@@ -1333,15 +1323,6 @@ button:disabled {
   background: var(--surface);
   align-content: center;
   cursor: pointer;
-}
-
-.upload-grid.drag-over {
-  border-color: var(--primary);
-  background: #f4fbfb;
-}
-
-.upload-grid.drag-over .upload-panel {
-  border-color: var(--primary);
 }
 
 .upload-panel:hover {
@@ -1368,9 +1349,18 @@ button:disabled {
   font-size: 12px;
 }
 
-.scheme-upload-panel select {
+.work-scheme-control {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.work-scheme-control select {
   height: 32px;
-  margin-top: 4px;
+  width: 100%;
+  max-width: 245px;
   padding: 0 9px;
   font-size: 13px;
 }
@@ -1850,7 +1840,6 @@ button:disabled {
   .rules-grid,
   .knowledge-grid,
   .ai-grid,
-  .upload-grid,
   .workspace,
   .batch-tools {
     grid-template-columns: 1fr;
@@ -2081,12 +2070,6 @@ button:disabled {
 
 .work-view .job-config label {
   min-height: 34px;
-}
-
-.work-view .upload-grid {
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 4px;
 }
 
 .work-view .upload-panel {
@@ -3575,18 +3558,33 @@ button:disabled {
   width: 100%;
 }
 
-#uploadDropZone {
-  grid-template-columns: minmax(280px, 1.25fr) minmax(220px, 1fr);
-}
-
 #workView:not(:has(#namingModeSelect option[value="ai"]:checked)) :is(.upload-panel.reference, #referencePreviewWrap) {
   display: none;
 }
 
-@media (min-width: 981px) {
-  #workView:has(#namingModeSelect option[value="ai"]:checked) #uploadDropZone {
-    grid-template-columns: minmax(280px, 1.25fr) minmax(220px, 1fr) minmax(220px, 1fr);
-  }
+.work-view .upload-panel.reference {
+  display: grid;
+  margin-bottom: 8px;
+}
+
+.work-view .asset-list {
+  display: flex;
+  flex-direction: column;
+  min-height: max(500px, calc(100vh - 330px));
+}
+
+.asset-drop-zone {
+  flex: 1;
+  min-height: 0;
+}
+
+.asset-drop-zone.drag-over {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.asset-drop-zone > [hidden] {
+  display: none;
 }
 
 .upload-combined-panel {
@@ -3594,6 +3592,7 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
+  margin: 12px;
   align-items: center;
   cursor: default;
 }
@@ -3694,26 +3693,6 @@ button:disabled {
 
 .upload-panel .menu-file-input {
   display: none;
-}
-
-@media (max-width: 980px) {
-  #uploadDropZone {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .upload-combined-panel {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 860px) {
-  #uploadDropZone {
-    grid-template-columns: 1fr;
-  }
-
-  .upload-combined-panel {
-    grid-column: 1;
-  }
 }
 
 @media (max-width: 520px) {
@@ -4888,7 +4867,7 @@ button:disabled {
 
 /* V3 desktop navigation, prefix library, download action and updater */
 #homeView {
-  grid-template-columns: minmax(0, 550px) minmax(0, 465px);
+  grid-template-columns: minmax(0, 550px) minmax(0, 465px) minmax(0, 400px);
   gap: 16px;
   padding: 32px 24px 80px;
   box-sizing: border-box;
@@ -4921,6 +4900,8 @@ button:disabled {
 
 #homeView > #workEntry strong { font-size: 32px; }
 
+#homeView > #figmaAiSkillEntry { grid-row: span 2; }
+
 .home-entry-icon {
   flex: none;
   width: 24px;
@@ -4938,6 +4919,40 @@ button:disabled {
 
 #workEntry .home-entry-icon { padding: 18px; background: #e8effa; }
 #localImageSearchEntry .home-entry-icon { background: #eeedf7; }
+#figmaAiSkillEntry .home-entry-icon { background: #eeeaf8; }
+
+.figma-ai-prompts {
+  display: grid;
+  gap: 12px;
+  max-width: 700px;
+}
+
+.figma-ai-prompts button {
+  padding: 18px 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.figma-prompt-actions {
+  margin-top: 0;
+}
+
+.figma-prompt-form {
+  display: grid;
+  gap: 10px;
+  max-width: 700px;
+  margin-bottom: 16px;
+}
+
+.figma-prompt-form textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text);
+  background: var(--surface);
+  resize: vertical;
+}
 
 .home-ambient {
   position: absolute;
@@ -4965,7 +4980,7 @@ button:disabled {
 
 @media (max-width: 860px) {
   #homeView { grid-template-columns: minmax(0, 500px); }
-  #homeView > #workEntry { grid-row: auto; }
+  #homeView > :is(#workEntry, #figmaAiSkillEntry) { grid-row: auto; }
 }
 
 .update-available-button {
@@ -5173,6 +5188,23 @@ button:disabled {
 }
 .utility-dialog.figma-variants-dialog { width: min(640px, calc(100vw - 32px)); }
 .utility-dialog.finder-extension-dialog { width: min(720px, calc(100vw - 32px)); }
+#figmaSync { width: min(700px, calc(100vw - 32px)); font-size: 14px; overflow-wrap: anywhere; }
+#figmaSync fieldset { display: grid; gap: 12px; border: none; padding: 0; margin: 14px 0 0; min-width: 0; }
+#figmaSync fieldset > label { display: grid; gap: 6px; }
+#figmaSync input:not([type=checkbox]), #figmaSync select { border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 7px; padding: 9px; min-width: 0; }
+#figmaSync .fsRow { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+#figmaSync small, #figmaSync p, #fsFolder { color: var(--muted); font-size: 13px; line-height: 1.6; flex: 1; }
+#fsPages { max-height: 28vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+#fsPages label { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-weight: 600; }
+#fsPages label.fsFrame { padding-left: 24px; font-weight: 400; }
+#fsPages input { width: 16px; height: 16px; flex: none; accent-color: var(--primary); }
+#figmaSync .fsRow label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#figmaSync .fsRow select { width: auto; }
+#fsConfig .fsRow { margin-top: 12px; }
+#fsJobs article { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#fsJobs button { padding: 6px 10px; min-height: 32px; }
+#fsJobs .fsRow { justify-content: flex-start; }
+#fsStatus { margin-bottom: 0; }
 .utility-dialog.figma-plugin-health-dialog { width: min(760px, calc(100vw - 32px)); }
 .figma-plugin-health-note { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .figma-plugin-health-warning { padding: 12px 14px; border: 1px solid #f3c9c4; border-radius: 9px; background: #fff0ee; color: var(--danger); font-weight: 700; line-height: 1.7; }

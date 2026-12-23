@@ -130,6 +130,29 @@ test("切换检测规则后仍保留格式错误", () => {
   assert.match(asset.messages[0], /NGR只允许png格式/);
 });
 
+test("开始命名时，分辨率合格的 JPG 背景和伪装的 PNG 仍有格式错误", async () => {
+  const namingSource = detectionSource.match(/async function fileToAsset\(file\) \{[\s\S]+?\n\}/)?.[0];
+  const namingContext = vm.createContext({
+    TextDecoder,
+    Uint8Array,
+    URL,
+    crypto: { randomUUID: () => "test-asset" },
+    readImageDimensions: async () => ({ width: 3440, height: 1440 }),
+    validateUploadDimensions: () => ({ category: "background", label: "背景图", problem: false }),
+    getExtension: (name) => name.slice(name.lastIndexOf(".")),
+  });
+  vm.runInContext(formatHelpersSource + namingSource, namingContext);
+  const fileToAsset = vm.runInContext("fileToAsset", namingContext);
+  const jpegBytes = [0xff, 0xd8, 0xff, 0xe0];
+  for (const name of ["长背景3440.jpg", "长背景3440.png"]) {
+    const asset = await fileToAsset(makeFile(name, jpegBytes));
+    assert.equal(asset.dimensionIssue, false);
+    assert.match(asset.formatIssueMessage, /JPEG/);
+  }
+  const png = await fileToAsset(makeFile("长背景3440.PNG", validPngBytes));
+  assert.equal(png.formatIssueMessage, "");
+});
+
 test("界面明确说明只有 PNG 能通过，同时保持其他格式可被选择后报错", () => {
   assert.match(htmlSource, /仅 PNG 格式可通过检测；其他格式会标记错误/);
   assert.match(htmlSource, /id="detectionFolderInput"[^>]+accept="image\/\*,\.svg"/);

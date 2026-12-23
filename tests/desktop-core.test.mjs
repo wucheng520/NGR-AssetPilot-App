@@ -236,10 +236,12 @@ test("preload exposes only the nested ngrDesktop contract", async () => {
     "credentials",
     "providers",
     "network",
+    "figmaSync",
     "diagnostics",
     "files",
     "backup",
     "dailyReport",
+    "clipboard",
     "tapdReport",
     "offlineTranslation",
     "updater",
@@ -262,6 +264,8 @@ test("preload exposes only the nested ngrDesktop contract", async () => {
   assert.equal(typeof exposed.offlineTranslation.translate, "function");
   assert.equal(typeof exposed.files.writeFile, "function");
   assert.equal(typeof exposed.dailyReport.export, "function");
+  await exposed.clipboard.writeText("测试提示词");
+  assert.deepEqual(calls.at(-1), [ipcChannels.clipboardWriteText, "测试提示词"]);
   assert.equal(typeof exposed.tapdReport.open, "function");
   assert.deepEqual(Object.keys(exposed.installationNotice), ["get", "acknowledge"]);
   await exposed.installationNotice.get();

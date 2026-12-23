@@ -116,6 +116,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
 
   try {
     const window = await electronApp.firstWindow();
+    await window.setViewportSize({ width: 1800, height: 1000 });
     await window.waitForLoadState("domcontentloaded");
     await window.waitForFunction(() => Boolean(window.ngrDesktop?.environment?.getInfo));
 
@@ -147,11 +148,13 @@ test("Electron development app boots with the Dev identity and an isolated rende
       "app",
       "autoStart",
       "backup",
+      "clipboard",
       "credentials",
       "dailyReport",
       "diagnostics",
       "environment",
       "externalApps",
+      "figmaSync",
       "files",
       "finderExtension",
       "installationNotice",
@@ -194,7 +197,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "home-tapd-entry.png"), fullPage: true });
 
     await window.locator("#moreFeaturesEntry").click();
-    assert.equal(await window.locator("#moreFeaturesPopover .more-feature-item").count(), 4);
+    assert.equal(await window.locator("#moreFeaturesPopover .more-feature-item").count(), 5);
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "home-more-features.png"), fullPage: true });
     await window.locator("#figmaVariantsEntry").click();
     assert.equal(await window.locator("#moreFeaturesPopover").isVisible(), false);
@@ -424,6 +427,7 @@ test("Electron development app boots with the Dev identity and an isolated rende
       const dropEvent = new Event("drop", { bubbles: true, cancelable: true });
       Object.defineProperty(dropEvent, "dataTransfer", {
         value: {
+          types: ["Files"],
           items: [{
             kind: "file",
             getAsFileSystemHandle: () => Promise.resolve(rootDirectory),

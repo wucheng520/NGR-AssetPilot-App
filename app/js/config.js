@@ -1,5 +1,5 @@
 /* NGR AssetPilot V2.26 module: config.js */
-const APP_VERSION = "V3.0.37";
+const APP_VERSION = "V3.0.39";
 const APP_VERSION_KEY = "ngr-ai-autoname-app-version";
 const STORAGE_KEY = "ngr-ai-autoname-rules";
 const SCHEME_KEY = "ngr-ai-autoname-rule-schemes";
@@ -19,7 +19,9 @@ const NAMING_WORKSPACE_KEY = "default";
 const NAMING_WORKSPACE_SAVE_DELAY = 700;
 const DEFAULT_ALBUM_SETTINGS = Object.freeze({ columns: 4, rows: 6, columnGap: 112, rowGap: 46 });
 const MEANING_CACHE_KEY = "ngr-ai-autoname-meaning-cache";
+const FIGMA_PROMPTS_KEY = "ngr-figma-custom-prompts-v1";
 const APP_STORAGE_KEYS = [
+  FIGMA_PROMPTS_KEY,
   STORAGE_KEY,
   SCHEME_KEY,
   PROJECTS_KEY,

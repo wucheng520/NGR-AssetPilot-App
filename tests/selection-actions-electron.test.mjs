@@ -19,6 +19,16 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     await page.waitForFunction(() => document.querySelector("#generalSettingsView .settings-tabs"));
     await page.setViewportSize({ width: 1800, height: 1000 });
     await page.locator("#workEntry").click();
+    const uploadPrompt = page.locator("#assetUploadPrompt");
+    await uploadPrompt.waitFor({ state: "visible" });
+    const scheme = await page.locator("#workSchemeSelect").boundingBox();
+    const run = await page.locator("#runSelectedNaming").boundingBox();
+    assert.ok(scheme.x + scheme.width <= run.x && scheme.y < run.y + run.height);
+    await page.locator("#uploadSourceMenu summary").click();
+    assert.ok(await page.locator(".upload-source-option", { hasText: "选择文件夹" }).isVisible());
+    assert.ok(await page.locator(".upload-source-option", { hasText: "选择图片" }).isVisible());
+    await page.keyboard.press("Escape");
+    await page.screenshot({ path: path.join(evidence, "naming-upload-empty.png") });
     const toolbarLayout = await page.evaluate(() => {
       const selectors = [
         ".naming-batch-tools .prefix-picker-trigger",
@@ -53,6 +63,8 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     const files = Array.from({ length: 24 }, (_, i) => ({ name: `image-${String(i).padStart(2, "0")}.png`, mimeType: "image/png", buffer }));
     await page.locator("#singleInput").setInputFiles(files);
     await page.waitForFunction(() => document.querySelectorAll("#assetList .asset-item").length === 24);
+    await uploadPrompt.waitFor({ state: "hidden" });
+    await page.screenshot({ path: path.join(evidence, "naming-upload-filled.png") });
     const namingRows = page.locator("#assetList .asset-item");
     const compactHeaderLayout = await page.evaluate(() => {
       const collectCenters = (selectors) => selectors.map((selector) => {
@@ -116,7 +128,29 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     await page.waitForFunction(() => document.querySelectorAll("#assetList .asset-item").length === 22);
     assert.equal(await page.locator('#assetList .asset-item', { hasText: "image-00" }).count(), 1);
     await page.locator("#floatingSelectionActions").waitFor({ state: "hidden" });
+    for (const mode of ["filtered", "full", "compact", "album"]) {
+      if (mode === "filtered") {
+        await page.locator("#problemFilter").click();
+        assert.equal(await page.locator("#assetList").innerText(), "当前没有问题图片");
+      } else {
+        await page.locator("#listDisplayModeSelect").selectOption(mode);
+      }
+      const previousCount = await page.evaluate(() => assets.length);
+      await page.locator("#assetList").evaluate((list, name) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File(
+          ['<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32"/></svg>'],
+          name,
+          { type: "image/svg+xml" },
+        ));
+        list.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+      }, `appended-${mode}.svg`);
+      await page.waitForFunction((count) => assets.length === count + 1, previousCount);
+      assert.equal(await uploadPrompt.isVisible(), false);
+      if (mode === "filtered") await page.locator("#problemFilter").click();
+    }
     await page.locator("#newNamingSession").click();
+    await uploadPrompt.waitFor({ state: "visible" });
     const deleteButton = page.locator(".session-delete").first();
     const box = await deleteButton.boundingBox();
     assert.ok(box.width >= 44 && box.height >= 44);

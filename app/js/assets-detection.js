@@ -327,7 +327,7 @@ async function addFiles(files) {
         assets.push(asset);
         seen.add(asset.key);
         loadedCount += 1;
-        if (asset.dimensionIssue) loadedIssueCount += 1;
+        if (asset.formatIssueMessage || asset.dimensionIssue) loadedIssueCount += 1;
       }
     });
     if (!selectedId && assets.length) selectedId = assets[0].id;
@@ -341,7 +341,7 @@ async function addFiles(files) {
   saveCurrentNamingSession();
   renderAssetList();
   if (loadedIssueCount) {
-    showToast("已载入 " + loadedCount + " 张，其中 " + loadedIssueCount + " 张分辨率有问题");
+    showToast("已载入 " + loadedCount + " 张，其中 " + loadedIssueCount + " 张格式或分辨率有问题");
   } else {
     showToast("已载入 " + loadedCount + " 张切图");
   }
@@ -449,6 +449,11 @@ async function validateDetectionFormat(file) {
   };
 }
 
+async function getNamingFormatIssueMessage(file) {
+  const validation = await validateDetectionFormat(file);
+  return validation.messages[0] || "";
+}
+
 function mergeDetectionValidation(dimensionValidation, ...additionalValidations) {
   const additionalMessages = additionalValidations.flatMap((validation) => (
     Array.isArray(validation?.messages) ? validation.messages : []
@@ -495,6 +500,7 @@ async function fileToAsset(file) {
   const dimensions = await readImageDimensions(url).catch(() => ({ width: 0, height: 0 }));
   URL.revokeObjectURL(url);
   const validation = validateUploadDimensions(dimensions);
+  const formatIssueMessage = await getNamingFormatIssueMessage(file);
   const originalBase = file.name.replace(/\.[^.]+$/, "");
   const extension = getExtension(file.name);
   const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random();
@@ -507,6 +513,7 @@ async function fileToAsset(file) {
     originalBase,
     extension,
     dimensions,
+    formatIssueMessage,
     sizeCategory: validation.category,
     sizeCategoryLabel: validation.label,
     dimensionIssue: Boolean(validation.problem),
