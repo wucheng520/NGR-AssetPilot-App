@@ -13,6 +13,7 @@ const ACTIVE_DETECTION_PROFILE_KEY = "ngr-ai-autoname-active-detection-profile";
 const LIST_DISPLAY_MODE_KEY = "ngr-ai-autoname-list-display-mode";
 const LIST_SORT_MODE_KEY = "ngr-ai-autoname-list-sort-mode";
 const PREFIX_LIBRARY_KEY = "ngr-assetpilot-prefix-library-v1";
+const HOME_PINNED_FEATURES_KEY = "ngr-assetpilot-home-pinned-features-v1";
 const NAMING_WORKSPACE_DB_NAME = "ngr-assetpilot-naming-workspace";
 const NAMING_WORKSPACE_DB_VERSION = 1;
 const NAMING_WORKSPACE_KEY = "default";
@@ -34,6 +35,7 @@ const APP_STORAGE_KEYS = [
   LIST_DISPLAY_MODE_KEY,
   LIST_SORT_MODE_KEY,
   PREFIX_LIBRARY_KEY,
+  HOME_PINNED_FEATURES_KEY,
   MEANING_CACHE_KEY,
 ];
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"];

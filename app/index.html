@@ -82,45 +82,61 @@
             <button class="home-secondary-feature" id="moreFeaturesEntry" type="button" popovertarget="moreFeaturesPopover">
               <span aria-hidden="true">⋯</span><span>更多功能</span>
             </button>
-            <div class="finder-feature-row">
-              <div class="more-feature-with-tip finder-feature-with-tip">
-                <button class="home-secondary-feature" id="finderExtensionEntry" type="button" aria-describedby="finderExtensionTip"><span aria-hidden="true">⌕</span><span>快速找界面</span></button>
+            <div class="home-pinned-features" id="homePinnedFeatures" aria-label="已固定功能"></div>
+          </div>
+          <div id="moreFeaturesPopover" class="more-features-popover" popover aria-label="更多功能">
+            <div class="more-features-head">
+              <strong>更多功能</strong>
+              <button class="more-features-edit" id="moreFeaturesEdit" type="button" aria-pressed="false">编辑</button>
+            </div>
+            <div class="more-features-list" id="moreFeaturesList">
+              <div class="home-feature-slot finder-feature-with-tip" data-home-feature="finder">
+                <button class="more-feature-item" id="finderExtensionEntry" type="button" title="截图找界面" popovertarget="moreFeaturesPopover" popovertargetaction="hide" aria-describedby="finderExtensionTip"><span aria-hidden="true">⌕</span><span>快速找界面</span></button>
+                <button id="finderExtensionManage" class="ghost-action" type="button" aria-label="管理快速找界面扩展" title="管理扩展" hidden>⚙</button>
                 <div class="more-feature-tip" id="finderExtensionTip" role="tooltip">
                   <strong>截图找界面</strong>
                   <span>粘贴截图，找到对应的界面、工程和 Figma 链接。</span>
                 </div>
               </div>
-              <button id="finderExtensionManage" class="ghost-action" type="button" aria-label="管理快速找界面扩展" title="管理扩展" hidden>⚙</button>
-            </div>
-          </div>
-          <div id="moreFeaturesPopover" class="more-features-popover" popover aria-label="更多功能">
-            <strong>更多功能</strong>
-            <button class="more-feature-item" id="localImageSearchEntry" type="button" title="截图粘贴、图片或中英文文字搜索本地相似素材" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
-              <span aria-hidden="true">搜</span>
-              <span>本地 AI 搜图</span>
-            </button>
-            <button class="more-feature-item" id="dailyReportEntry" type="button" title="基地提单表自动填" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
-              <span aria-hidden="true">▦</span>
-              <span>基地提单表</span>
-            </button>
-            <button class="more-feature-item" id="tapdReportEntry" type="button" title="自动生成TAPD周报" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
-              <span aria-hidden="true">T</span>
-              <span>自动生成TAPD周报</span>
-            </button>
-            <div class="more-feature-with-tip">
-              <button class="more-feature-item" id="figmaVariantsEntry" type="button" popovertarget="moreFeaturesPopover" popovertargetaction="hide" aria-describedby="figmaVariantsTip">
-                <span aria-hidden="true">F</span><span>Figma一键变体</span>
-              </button>
-              <div class="more-feature-tip" id="figmaVariantsTip" role="tooltip">
-                <span>figma一键变体插件,用会提速10000%,把原来废脑子活变成一秒钟,节约半个小时修复脑力时间,原来填属性要几分钟,修复脑力时间要半个小时,现在只要一秒钟,解决</span>
+              <div class="home-feature-slot" data-home-feature="localImageSearch">
+                <button class="more-feature-item" id="localImageSearchEntry" type="button" title="截图粘贴、图片或中英文文字搜索本地相似素材" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+                  <span aria-hidden="true">搜</span>
+                  <span>本地 AI 搜图</span>
+                </button>
+              </div>
+              <div class="home-feature-slot" data-home-feature="dailyReport">
+                <button class="more-feature-item" id="dailyReportEntry" type="button" title="基地提单表自动填" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+                  <span aria-hidden="true">▦</span>
+                  <span>基地提单表</span>
+                </button>
+              </div>
+              <div class="home-feature-slot" data-home-feature="tapdReport">
+                <button class="more-feature-item" id="tapdReportEntry" type="button" title="自动生成TAPD周报" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+                  <span aria-hidden="true">T</span>
+                  <span>自动生成TAPD周报</span>
+                </button>
+              </div>
+              <div class="home-feature-slot more-feature-with-tip" data-home-feature="figmaVariants">
+                <button class="more-feature-item" id="figmaVariantsEntry" type="button" popovertarget="moreFeaturesPopover" popovertargetaction="hide" aria-describedby="figmaVariantsTip">
+                  <span aria-hidden="true">F</span><span>Figma一键变体</span>
+                </button>
+                <div class="more-feature-tip" id="figmaVariantsTip" role="tooltip">
+                  <span>figma一键变体插件,用会提速10000%,把原来废脑子活变成一秒钟,节约半个小时修复脑力时间,原来填属性要几分钟,修复脑力时间要半个小时,现在只要一秒钟,解决</span>
+                </div>
+              </div>
+              <div class="home-feature-slot" data-home-feature="figmaSync">
+                <button class="more-feature-item" id="figmaSyncEntry" type="button" title="采集 Figma 画板" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+                  <span aria-hidden="true">⇩</span><span>Figma 画板采集</span>
+                </button>
+              </div>
+              <div class="home-feature-slot" data-home-feature="figmaPluginHealth">
+                <button class="more-feature-item" id="figmaPluginHealthEntry" type="button" title="检查 Figma 插件的连接和服务状态" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
+                  <span aria-hidden="true">✓</span><span>Figma插件健康检测</span>
+                </button>
               </div>
             </div>
-            <button class="more-feature-item" id="figmaSyncEntry" type="button" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
-              <span aria-hidden="true">⇩</span><span>Figma 画板采集</span>
-            </button>
-            <button class="more-feature-item" id="figmaPluginHealthEntry" type="button" title="检查 Figma 插件的连接和服务状态" popovertarget="moreFeaturesPopover" popovertargetaction="hide">
-              <span aria-hidden="true">✓</span><span>Figma插件健康检测</span>
-            </button>
+            <div class="feature-pin-editor" id="moreFeaturePinEditor" role="group" aria-label="选择固定在首页的功能" hidden></div>
+            <span class="sr-only" id="moreFeaturePinStatus" role="status" aria-live="polite"></span>
           </div>
         </section>
 

@@ -419,22 +419,37 @@ main {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   gap: 10px;
-  width: 346px;
+  width: max-content;
   max-width: calc(100% - 24px);
 }
 
-#moreFeaturesEntry { anchor-name: --more-features-anchor; }
+#moreFeaturesEntry { flex: 0 0 168px; anchor-name: --more-features-anchor; }
+
+.home-pinned-features {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-pinned-features:empty { display: none; }
+
+.home-feature-slot { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.home-feature-slot.is-pinned { flex: 0 0 auto; }
+.home-feature-slot > .more-feature-item { flex: 1 1 auto; width: auto; min-width: 0; }
 
 .home-secondary-feature {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 100%;
+  width: auto;
   min-width: 0;
   min-height: 44px;
   padding: 0 16px;
@@ -448,6 +463,8 @@ main {
   box-shadow: 0 6px 18px rgba(27, 36, 40, 0.06);
   cursor: pointer;
 }
+
+.home-feature-slot.is-pinned > .home-secondary-feature { min-width: 168px; }
 
 .home-secondary-feature:disabled {
   opacity: 0.62;
@@ -476,13 +493,26 @@ main {
   color: var(--text);
   box-shadow: 0 12px 36px rgba(13, 52, 59, 0.18);
 }
-.more-features-popover > strong { display: block; padding: 4px 10px 10px; font-size: 13px; color: var(--muted); }
+.more-features-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px 10px; }
+.more-features-head > strong { font-size: 13px; color: var(--muted); }
+.more-features-edit { min-width: 46px; padding: 5px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--primary); font-size: 12px; font-weight: 750; }
+.more-features-edit:hover, .more-features-edit:focus-visible { background: #eaf6f7; color: var(--primary-strong); }
+.more-features-edit[aria-pressed="true"] { background: #e0f2f3; color: var(--primary-strong); }
+.more-features-list[hidden], .feature-pin-editor[hidden] { display: none; }
 .more-feature-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
 .more-feature-item:hover, .more-feature-item:focus-visible { background: #eaf6f7; color: var(--primary); }
 .more-feature-item > span:first-child { width: 20px; text-align: center; color: var(--primary); font-weight: 750; }
+.feature-pin-choice { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text); text-align: left; }
+.feature-pin-choice:hover, .feature-pin-choice:focus-visible { background: #eaf6f7; }
+.feature-pin-choice.is-pinned { background: #f0f8f8; }
+.feature-pin-choice-icon { width: 20px; flex: 0 0 20px; text-align: center; color: var(--primary); font-weight: 750; }
+.feature-pin-choice-label { flex: 1; min-width: 0; }
+.feature-pin-state { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.feature-pin-state svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.feature-pin-choice.is-pinned .feature-pin-state { color: var(--primary); }
+.feature-pin-choice.is-pinned .feature-pin-state svg { fill: currentColor; fill-opacity: 0.18; }
 /* The tooltip belongs to the top-layer popover and stays out of the menu flow. */
 .more-features-popover { overflow: visible; }
-.more-feature-with-tip { position: relative; }
 .more-feature-tip {
   position: absolute;
   z-index: 1;
@@ -513,13 +543,12 @@ main {
     transform: none;
   }
 }
-.finder-feature-with-tip .more-feature-tip {
+.home-pinned-features .finder-feature-with-tip .more-feature-tip {
   inset: auto 0 calc(100% + 8px) auto;
   width: min(240px, calc(100vw - 32px));
   transform: none;
 }
-.finder-feature-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
-#finderExtensionManage { min-width: 32px; padding: 8px; }
+#finderExtensionManage { flex: 0 0 auto; min-width: 32px; padding: 8px; }
 #finderExtensionManage[hidden] { display: none; }
 #finderExtensionDownload[hidden] { display: none; }
 .finder-extension-dialog { width: min(720px, calc(100vw - 32px)); }
