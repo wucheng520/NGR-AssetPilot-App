@@ -3693,12 +3693,6 @@ button:disabled {
   }
 }
 
-/* Local AI image search */
-.local-search-entry {
-  background: linear-gradient(145deg, #fbfefe 0%, #edf9f8 100%);
-  border-color: rgba(23, 126, 137, 0.35);
-}
-
 .local-search-heading {
   display: flex;
   align-items: flex-start;
@@ -4847,7 +4841,7 @@ button:disabled {
 
 /* V3 desktop navigation, prefix library, download action and updater */
 #homeView {
-  grid-template-columns: minmax(0, 550px) minmax(0, 465px) minmax(0, 400px);
+  grid-template-columns: minmax(0, 550px) minmax(0, 465px);
   gap: 16px;
   padding: 32px 24px 80px;
   box-sizing: border-box;
@@ -4880,8 +4874,6 @@ button:disabled {
 
 #homeView > #workEntry strong { font-size: 32px; }
 
-#homeView > #figmaAiSkillEntry { grid-row: span 2; }
-
 .home-entry-icon {
   flex: none;
   width: 24px;
@@ -4898,7 +4890,6 @@ button:disabled {
 }
 
 #workEntry .home-entry-icon { padding: 18px; background: #e8effa; }
-#localImageSearchEntry .home-entry-icon { background: #eeedf7; }
 #figmaAiSkillEntry .home-entry-icon { background: #eeeaf8; }
 
 .figma-ai-prompts {
@@ -4960,7 +4951,7 @@ button:disabled {
 
 @media (max-width: 860px) {
   #homeView { grid-template-columns: minmax(0, 500px); }
-  #homeView > :is(#workEntry, #figmaAiSkillEntry) { grid-row: auto; }
+  #homeView > #workEntry { grid-row: auto; }
 }
 
 .update-available-button {

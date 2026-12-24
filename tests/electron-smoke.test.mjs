@@ -176,24 +176,26 @@ test("Electron development app boots with the Dev identity and an isolated rende
     const homeLayout = await window.evaluate(() => {
       const work = document.querySelector("#workEntry").getBoundingClientRect();
       const detect = document.querySelector("#detectEntry").getBoundingClientRect();
-      const local = document.querySelector("#localImageSearchEntry").getBoundingClientRect();
+      const figma = document.querySelector("#figmaAiSkillEntry").getBoundingClientRect();
       const more = document.querySelector("#moreFeaturesEntry").getBoundingClientRect();
       const finder = document.querySelector("#finderExtensionEntry").getBoundingClientRect();
       const secondaryActions = document.querySelector(".home-secondary-actions").getBoundingClientRect();
       const home = document.querySelector("#homeView").getBoundingClientRect();
       const bounds = (rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height });
       return {
-        positions: Object.fromEntries(Object.entries({ work, detect, local, more, finder, secondaryActions, home }).map(([name, rect]) => [name, bounds(rect)])),
-        visible: [work, detect, local, more].every((rect) => rect.width > 0 && rect.height > 0),
+        positions: Object.fromEntries(Object.entries({ work, detect, figma, more, finder, secondaryActions, home }).map(([name, rect]) => [name, bounds(rect)])),
+        homeEntries: [...document.querySelectorAll("#homeView > .entry-button")].map((entry) => entry.id),
+        visible: [work, detect, figma, more].every((rect) => rect.width > 0 && rect.height > 0),
         featureCardsAligned: work.right < detect.left && Math.abs(work.top - detect.top) < 2
-          && Math.abs(local.left - detect.left) < 2 && local.top > detect.bottom
-          && Math.abs(local.bottom - work.bottom) < 2,
+          && Math.abs(figma.left - detect.left) < 2 && figma.top > detect.bottom
+          && Math.abs(figma.bottom - work.bottom) < 2,
         secondaryButtons: more.width >= 150 && more.width <= 210 && more.height >= 40 && more.height <= 54
           && finder.left > more.right && Math.abs(finder.top - more.top) < 2 && Math.abs(finder.height - more.height) < 2,
         secondaryActionsAtBottomCenter: Math.abs((secondaryActions.left + secondaryActions.width / 2) - (home.left + home.width / 2)) < 2 && home.bottom - secondaryActions.bottom <= 30,
       };
     });
     assert.equal(homeLayout.visible, true);
+    assert.deepEqual(homeLayout.homeEntries, ["workEntry", "detectEntry", "figmaAiSkillEntry"]);
     assert.equal(homeLayout.featureCardsAligned, true, JSON.stringify(homeLayout.positions));
     assert.equal(homeLayout.secondaryButtons, true);
     assert.equal(homeLayout.secondaryActionsAtBottomCenter, true);
@@ -202,7 +204,8 @@ test("Electron development app boots with the Dev identity and an isolated rende
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "home-tapd-entry.png"), fullPage: true });
 
     await window.locator("#moreFeaturesEntry").click();
-    assert.equal(await window.locator("#moreFeaturesPopover .more-feature-item").count(), 5);
+    assert.equal(await window.locator("#moreFeaturesPopover .more-feature-item").count(), 6);
+    assert.equal(await window.locator("#moreFeaturesPopover #localImageSearchEntry").isVisible(), true);
     await window.screenshot({ path: path.join(projectRoot, ".local/tmp", "home-more-features.png"), fullPage: true });
     await window.locator("#figmaVariantsEntry").click();
     assert.equal(await window.locator("#moreFeaturesPopover").isVisible(), false);
@@ -465,7 +468,9 @@ test("Electron development app boots with the Dev identity and an isolated rende
     }));
     assert.equal(placement.homeContainsMigration, false);
     assert.equal(placement.settingsContainsMigration, true);
+    await window.locator("#moreFeaturesEntry").click();
     await window.locator("#localImageSearchEntry").click();
+    assert.equal(await window.locator("#moreFeaturesPopover").isVisible(), false);
     await window.waitForFunction(() => (
       document.querySelector("#localImageSearchView")?.classList.contains("active")
       && document.querySelector("#localSearchRuntimeStatus")?.textContent?.includes("Windows 桌面版")

@@ -89,6 +89,7 @@ test("本地搜图默认素材库支持文件夹、100张分页、筛选和快�
       document.querySelector("#localSearchRuntimeStatus")?.textContent?.includes("Windows 桌面版")
       && document.querySelector("#localSearchQuickLibrarySelect")?.options.length >= 3
     ));
+    await window.locator("#moreFeaturesEntry").click();
     await window.locator("#localImageSearchEntry").click();
     await window.waitForFunction(() => document.querySelector("#localImageSearchView")?.classList.contains("active"));
     if (await window.locator("#localSearchGuideOverlay").isVisible()) {
