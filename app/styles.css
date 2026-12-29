@@ -2249,6 +2249,11 @@ button:disabled {
   line-height: 1.35;
 }
 
+.naming-check-line:not(.warning-line) > :is(span, strong) {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .meta-line.warning-line span,
 .meta-line.warning-line strong {
   color: var(--danger);

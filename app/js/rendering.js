@@ -77,13 +77,14 @@ function renderAssetList() {
     const resolution = createMetaLine("分辨率", formatResolution(asset.dimensions));
     const sizeCategory = createMetaLine("规格", asset.sizeCategoryLabel || getSizeCategoryLabel(asset.dimensions));
     const dimensionCheck = createMetaLine("分辨率检查", asset.dimensionIssue || asset.dimensionWarning ? asset.dimensionIssueMessage : asset.dimensionInfoMessage || "通过");
-    dimensionCheck.classList.add("full-line");
+    dimensionCheck.classList.add("full-line", "naming-check-line");
     dimensionCheck.classList.toggle("warning-line", asset.dimensionIssue || asset.dimensionWarning);
     const duplicateCheck = createMetaLine("重名检测", duplicateStatus.message);
-    duplicateCheck.classList.add("duplicate-check-line");
+    duplicateCheck.classList.add("duplicate-check-line", "naming-check-line");
     duplicateCheck.classList.toggle("warning-line", duplicateStatus.hasIssue);
     const historyMatch = duplicateContext.historicalMatch;
     const historyLine = createMetaLine("历史工程", historyMatch ? historyMatch.name + " / " + historyMatch.fileCount + " 张" : "未匹配");
+    historyLine.classList.add("naming-check-line");
     const status = document.createElement("span");
     applyNamingStatusBadge(status, asset, duplicateStatus);
     const statusHint = document.createElement("em");
@@ -640,7 +641,7 @@ function isNamingAssetProblem(asset, duplicateContext = buildDuplicateStatusCont
 
 function createNamingFormatLine(asset) {
   const line = createMetaLine("格式检查", asset.formatIssueMessage || "通过");
-  line.classList.add("full-line");
+  line.classList.add("full-line", "naming-check-line");
   line.classList.toggle("warning-line", Boolean(asset.formatIssueMessage));
   return line;
 }
