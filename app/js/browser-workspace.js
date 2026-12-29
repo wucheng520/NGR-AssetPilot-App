@@ -117,7 +117,7 @@
     const groups = new Map();
     for (const asset of assets) {
       const source = asset.browserSource;
-      if (!source) throw Error("请使用「上传切图」从桌面重新选择图片");
+      if (!source) throw Error("请点击「选择文件夹」或「选择图片」从桌面重新导入");
       if (!groups.has(source.sourceId)) groups.set(source.sourceId, new Map());
       groups.get(source.sourceId).set(source.relativePath, asset);
     }
@@ -270,7 +270,6 @@
     ]) {
       input.addEventListener("click", event => {
         event.preventDefault();
-        closeCompactActionMenu(els.uploadSourceMenu);
         void choose(kind, detection);
       });
     }

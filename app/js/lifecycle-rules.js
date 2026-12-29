@@ -444,7 +444,7 @@ const guideSteps = [
     view: "work",
     selector: "#uploadDropZone",
     title: "导入切图",
-    text: "将图片或文件夹拖入待处理图片区。空列表也可以点击上传切图来选择图片或文件夹。",
+    text: "将图片或文件夹拖入待处理图片区。列表为空时，也可以点击中间的「选择文件夹」或「选择图片」。",
   },
   {
     view: "work",

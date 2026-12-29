@@ -24,10 +24,18 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     const scheme = await page.locator("#workSchemeSelect").boundingBox();
     const run = await page.locator("#runSelectedNaming").boundingBox();
     assert.ok(scheme.x + scheme.width <= run.x && scheme.y < run.y + run.height);
-    await page.locator("#uploadSourceMenu summary").click();
-    assert.ok(await page.locator(".upload-source-option", { hasText: "选择文件夹" }).isVisible());
-    assert.ok(await page.locator(".upload-source-option", { hasText: "选择图片" }).isVisible());
-    await page.keyboard.press("Escape");
+    const zone = await page.locator("#uploadDropZone").boundingBox();
+    const prompt = await uploadPrompt.boundingBox();
+    assert.ok(prompt.width >= 600 && prompt.height >= 300);
+    for (const [axis, size] of [["x", "width"], ["y", "height"]]) {
+      assert.ok(Math.abs(prompt[axis] + prompt[size] / 2 - zone[axis] - zone[size] / 2) < 1);
+    }
+    const chooseUpload = async (label, input, selection) => {
+      const option = uploadPrompt.locator(".upload-source-option", { hasText: label });
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), option.click()]);
+      assert.equal(await chooser.element().getAttribute("id"), input);
+      await chooser.setFiles(selection);
+    };
     await page.screenshot({ path: path.join(evidence, "naming-upload-empty.png") });
     const toolbarLayout = await page.evaluate(() => {
       const selectors = [
@@ -61,7 +69,7 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     await page.screenshot({ path: path.join(evidence, "naming-toolbar-single-row.png") });
     const buffer = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAARUlEQVRYhe3XsREAMAhC0czAmEzh5maLpHmFvXcifE6m+3OOBeIEQ4T1hsuIwopHGFUcLyAJJBtQWli+iklUs1FO+1wHFywT7GqIQKHAAAAAAElFTkSuQmCC", "base64");
     const files = Array.from({ length: 24 }, (_, i) => ({ name: `image-${String(i).padStart(2, "0")}.png`, mimeType: "image/png", buffer }));
-    await page.locator("#singleInput").setInputFiles(files);
+    await chooseUpload("选择图片", "singleInput", files);
     await page.waitForFunction(() => document.querySelectorAll("#assetList .asset-item").length === 24);
     await uploadPrompt.waitFor({ state: "hidden" });
     await page.screenshot({ path: path.join(evidence, "naming-upload-filled.png") });
@@ -151,6 +159,12 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     }
     await page.locator("#newNamingSession").click();
     await uploadPrompt.waitFor({ state: "visible" });
+    const folder = path.join(dir, "images");
+    fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(folder, "folder-test.png"), buffer);
+    await chooseUpload("选择文件夹", "folderInput", folder);
+    await uploadPrompt.waitFor({ state: "hidden" });
+    assert.equal(await page.evaluate(() => assets[0].file.name), "folder-test.png");
     const deleteButton = page.locator(".session-delete").first();
     const box = await deleteButton.boundingBox();
     assert.ok(box.width >= 44 && box.height >= 44);

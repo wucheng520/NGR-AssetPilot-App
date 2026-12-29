@@ -9,7 +9,6 @@ function renderAssetList() {
   syncAssetWorkspaceMode();
   els.assetUploadPrompt.hidden = assets.length > 0;
   els.assetList.hidden = !assets.length;
-  if (assets.length) closeCompactActionMenu(els.uploadSourceMenu);
   if (!assets.length) {
     els.assetList.replaceChildren();
     renderAlbumEditorPanel();

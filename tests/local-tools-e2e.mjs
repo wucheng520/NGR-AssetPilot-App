@@ -176,7 +176,6 @@ try {
 
   await page.goto(new URL("/#naming", pairedUrl).href);
   await page.locator("#workView").waitFor();
-  await page.locator("#uploadSourceMenu summary").click();
   await page.locator("label").filter({ has: page.locator("#folderInput") }).click();
   await page.waitForFunction(() => assets.length === 2 && assets.every(asset => asset.browserSource));
   await page.locator("#namingModeMenu summary").click();

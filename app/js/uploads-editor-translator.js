@@ -2,12 +2,10 @@
 function bindUploads() {
   bindCompactActionMenus();
   els.folderInput.addEventListener("change", async (event) => {
-    closeCompactActionMenu(els.uploadSourceMenu);
     await addFiles([...event.target.files]);
     event.target.value = "";
   });
   els.singleInput.addEventListener("change", async (event) => {
-    closeCompactActionMenu(els.uploadSourceMenu);
     await addFiles([...event.target.files]);
     event.target.value = "";
   });
@@ -47,7 +45,7 @@ function bindUploads() {
 }
 
 function bindCompactActionMenus() {
-  const menus = [els.uploadSourceMenu, els.namingModeMenu, els.exportMenu].filter(Boolean);
+  const menus = [els.namingModeMenu, els.exportMenu].filter(Boolean);
   menus.forEach((menu) => {
     menu.addEventListener("toggle", () => {
       if (!menu.open) return;

@@ -160,7 +160,6 @@ const els = {
   activeRuleText: document.querySelector("#activeRuleText"),
   assetUploadPrompt: document.querySelector("#assetUploadPrompt"),
   uploadDropZone: document.querySelector("#uploadDropZone"),
-  uploadSourceMenu: document.querySelector("#uploadSourceMenu"),
   folderInput: document.querySelector("#folderInput"),
   singleInput: document.querySelector("#singleInput"),
   referenceInput: document.querySelector("#referenceInput"),
