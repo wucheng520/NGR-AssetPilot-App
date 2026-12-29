@@ -86,6 +86,7 @@ const els = {
     home: document.querySelector("#homeView"),
     rules: document.querySelector("#rulesView"),
     work: document.querySelector("#workView"),
+    batchRename: document.querySelector("#batchRenameView"),
     detect: document.querySelector("#detectView"),
     figmaAiSkill: document.querySelector("#figmaAiSkillView"),
     figmaPromptTutorial: document.querySelector("#figmaPromptTutorialView"),

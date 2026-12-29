@@ -340,6 +340,7 @@ async function addFiles(files) {
   if (!selectedId && assets.length) selectedId = assets[0].id;
   saveCurrentNamingSession();
   renderAssetList();
+  if (currentViewName === "batchRename") batchRename.refreshAssets();
   if (loadedIssueCount) {
     showToast("已载入 " + loadedCount + " 张，其中 " + loadedIssueCount + " 张格式或分辨率有问题");
   } else {

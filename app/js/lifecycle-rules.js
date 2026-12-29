@@ -313,7 +313,8 @@ function showView(name) {
   els.backButton.classList.toggle("hidden", name === "home");
   els.feedbackFormLink?.classList.toggle("hidden", name !== "home");
   const settingsViews = new Set(["rules", "detectionSettings", "generalSettings", "localImageSearchSettings", "apiSettings", "featureTest"]);
-  els.rulesEntry.classList.toggle("hidden", settingsViews.has(name));
+  els.rulesEntry.classList.toggle("hidden", settingsViews.has(name) || name === "batchRename");
+  els.backButton.setAttribute("aria-label", name === "batchRename" ? "返回开始命名" : "返回主界面");
   document.querySelectorAll("[data-settings-view]").forEach((button) => {
     const active = button.dataset.settingsView === name;
     button.classList.toggle("active", active);
@@ -325,6 +326,7 @@ function showView(name) {
     home: "批量整理 UI 切图名称，让文件名保持统一、清楚、可追踪。",
     rules: "配置项目命名规则、知识库和方案模板；API 服务在独立页签管理。",
     work: "填写当前界面工程名，上传切图后可在每张图片旁边直接改名。",
+    batchRename: "预览并确认后更新当前命名记录。原图不会被改动，返回后可下载改名结果。",
     detect: "上传切图文件夹，按项目组规则检测分辨率是否符合规范。",
     browserFinder: "快速找界面",
     figmaAiSkill: "复制提示词，在 Figma AI 中使用。",
@@ -358,6 +360,10 @@ function openContextSettings() {
 }
 
 function navigateBack() {
+  if (currentViewName === "batchRename") {
+    batchRename.close();
+    return;
+  }
   if (currentViewName === "figmaPromptTutorial") {
     showView("figmaAiSkill");
     return;

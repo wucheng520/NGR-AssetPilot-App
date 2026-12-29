@@ -396,7 +396,7 @@ export class LocalToolsServer {
     if (request.method === "POST" && request.headers.origin !== origin) throw fail(403, "访问来源无效");
     if (request.headers["sec-fetch-site"] === "cross-site") throw fail(403, "访问来源无效");
     if (request.method === "GET" && this.webRoot && (
-      ["/", "/index.html", "/styles.css", "/historical-knowledge.js"].includes(url.pathname) ||
+      ["/", "/index.html", "/styles.css", "/batch-rename.css", "/historical-knowledge.js"].includes(url.pathname) ||
       /^\/(js|assets|vendor|tutorials)\//.test(url.pathname)
     )) return sendStatic(response, this.webRoot, decodeURIComponent(url.pathname.slice(1)) || "index.html");
     if (request.method === "POST" && url.pathname === "/api/pair") return this.pair(request, response);

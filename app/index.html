@@ -6,6 +6,7 @@
     <title>NGR AssetPilot｜AI资源领航</title>
     <link rel="icon" href="assets/brand/icon.ico" />
     <link rel="stylesheet" href="styles.css?v=V3.0.40" />
+    <link rel="stylesheet" href="batch-rename.css?v=V3.0.40" />
     <link rel="stylesheet" href="tutorials/figma-guide.css?v=V3.0.40" />
   </head>
   <body>
@@ -980,6 +981,10 @@
                 </details>
               </div>
               <button id="stopNaming" class="danger-action hidden" type="button">终止命名</button>
+              <button type="button" class="ghost-action" id="openBatchRename">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M3 10h8M3 15h4M3 20h3m3 0 1-4L20 6l3 3-10 10-4 1Zm8-11 3 3"/></svg>
+                批量改名
+              </button>
               <div class="export-split-action">
                 <button id="exportFiles" class="toolbar-download-action" type="button" title="下载命名完成的图片">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1131,6 +1136,91 @@
           <div class="signature page-signature">
             <span>by五成（月财）</span>
             <a href="https://github.com/wucheng520/NGR-AssetPilot-App" target="_blank" rel="noreferrer">GitHub：NGR-AssetPilot-App</a>
+          </div>
+        </section>
+
+        <section class="view" id="batchRenameView" aria-labelledby="renameTitle">
+          <header class="rename-heading">
+            <div>
+              <h2 id="renameTitle">批量改名</h2>
+              <p id="renameScope"></p>
+            </div>
+            <button type="button" class="ghost-action" id="renameCancel">取消</button>
+            <button type="button" class="primary-action" id="renameApply" disabled>应用并返回</button>
+          </header>
+          <div class="rename-layout">
+            <form class="rename-panel" id="renameRules" autocomplete="off">
+              <header><h3>改名规则</h3><button type="button" id="renameReset" class="rename-link">重置</button></header>
+              <div class="rename-modes" role="group" aria-label="改名方式">
+                <button type="button" data-mode="replace" aria-pressed="true">查找替换</button>
+                <button type="button" data-mode="name" aria-pressed="false">统一命名</button>
+                <button type="button" data-mode="affix" aria-pressed="false">添加前后缀</button>
+                <button type="button" data-mode="list" aria-pressed="false">逐行指定</button>
+              </div>
+              <div class="rename-fields" data-rule="replace">
+                <label><span>替换位置</span>
+                  <select name="field">
+                    <option value="finalBaseName">最终名称</option>
+                    <option value="customProjectName">工程名</option>
+                    <option value="customViewName">界面名</option>
+                  </select>
+                </label>
+                <label><span>查找文字</span><input name="search" placeholder="例如 Button" maxlength="240" /></label>
+                <label><span>替换为</span><input name="replacement" placeholder="例如 Btn，留空则删除匹配文字" maxlength="240" /></label>
+                <label class="rename-check"><input type="checkbox" name="matchCase" />区分大小写</label>
+              </div>
+              <div class="rename-fields" data-rule="name" hidden>
+                <label><span>统一名称</span><input name="base" placeholder="例如 Activity_BG" maxlength="240" /></label>
+                <label class="rename-check"><input type="checkbox" name="numbered" checked />按预览顺序添加序号</label>
+                <div class="rename-number" id="renameNumber">
+                  <label><span>起始序号</span><input type="number" name="start" min="0" max="99999999" value="1" /></label>
+                  <label><span>最少位数</span><select name="digits">
+                    <option value="1">1</option><option value="2" selected>01</option>
+                    <option value="3">001</option><option value="4">0001</option>
+                  </select></label>
+                </div>
+              </div>
+              <div class="rename-fields" data-rule="affix" hidden>
+                <label><span>加在最终名称前</span><input name="prefix" placeholder="例如 Shop" maxlength="120" /></label>
+                <label><span>加在最终名称后</span><input name="suffix" placeholder="例如 Hover" maxlength="120" /></label>
+                <p>自动用下划线连接，工程前缀保持不变。</p>
+              </div>
+              <div class="rename-fields" data-rule="list" hidden>
+                <label><span>新名称，每行一个</span>
+                  <textarea name="names" rows="8" placeholder="Button_Normal&#10;Button_Hover&#10;Button_Pressed" spellcheck="false"></textarea>
+                </label>
+                <p>可粘贴表格中的一列，依次对应右侧勾选的图片。无需填写工程前缀和扩展名。</p>
+              </div>
+              <p class="rename-note" id="renameNote"></p>
+            </form>
+            <section class="rename-panel rename-preview" aria-label="改名预览">
+              <header>
+                <h3>改名预览</h3>
+                <span id="renameSummary" role="status"></span>
+                <button type="button" class="rename-link" id="renameLocate" hidden>定位问题</button>
+              </header>
+              <div id="renameEmpty" hidden>
+                <strong>还没有待改名的图片</strong>
+                <div class="upload-source-actions">
+                  <button type="button" class="primary-action" id="renameFolder">选择文件夹</button>
+                  <button type="button" class="ghost-action" id="renameFiles">选择图片</button>
+                </div>
+              </div>
+              <div id="renameTable">
+                <table>
+                  <thead><tr>
+                    <th><input type="checkbox" id="renameAll" aria-label="全选当前列表" /></th>
+                    <th>图片</th><th>当前文件名</th><th>预览文件名</th><th>状态</th>
+                  </tr></thead>
+                  <tbody id="renameRows"></tbody>
+                </table>
+              </div>
+              <footer id="renamePager" hidden>
+                <button type="button" id="renamePrev" class="rename-link">上一页</button>
+                <span id="renamePage"></span>
+                <button type="button" id="renameNext" class="rename-link">下一页</button>
+              </footer>
+            </section>
           </div>
         </section>
 
@@ -1970,6 +2060,7 @@
     <script src="js/workspace-migration.js?v=V3.0.40"></script>
     <script src="js/feature-tests.js?v=V3.0.40"></script>
     <script src="js/browser-workspace.js?v=V3.0.40"></script>
+    <script src="js/batch-rename.js?v=V3.0.40"></script>
     <script src="js/main.js?v=V3.0.40"></script>
     <script src="js/selection-actions.js?v=V3.0.40"></script>
     <script src="js/lexicon-panel.js?v=V3.0.40"></script>

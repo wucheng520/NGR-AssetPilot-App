@@ -1,0 +1,153 @@
+#openBatchRename {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 12px;
+  color: var(--primary-strong);
+  border-color: #a6cace;
+  white-space: nowrap;
+}
+#openBatchRename svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#openBatchRename:hover { background: #edf8f8; }
+#batchRenameView { padding: 8px 24px 24px 44px; }
+#batchRenameView [hidden] { display: none; }
+.rename-heading, .rename-panel header, #renamePager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rename-heading { margin-bottom: 18px; }
+.rename-heading > div, .rename-panel h3 { margin: 0 auto 0 0; min-width: 0; }
+.rename-panel h3 { font-size: 17px; }
+#batchRenameView p, #renameSummary, #renamePager {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+#batchRenameView p { margin: 0; }
+#batchRenameView #renameScope { margin-top: 4px; overflow-wrap: anywhere; }
+#renameApply { min-width: 140px; }
+#batchRenameView button:disabled { opacity: .5; cursor: default; }
+.rename-layout {
+  display: grid;
+  grid-template-columns: clamp(284px, 24vw, 360px) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.rename-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.rename-panel > header { min-height: 58px; padding: 12px 20px; }
+.rename-link {
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--primary-strong);
+}
+.rename-link:hover:not(:disabled) { text-decoration: underline; }
+.rename-modes, .rename-number {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rename-modes { padding: 0 20px 20px; }
+.rename-modes button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 4px;
+  font-weight: 650;
+  font-size: 14px;
+  background: white;
+  color: var(--text);
+}
+.rename-modes button:hover { border-color: var(--primary); }
+.rename-modes button[aria-pressed=true] {
+  color: var(--primary-strong);
+  background: #e7f6f6;
+  border-color: var(--primary);
+}
+.rename-fields, .rename-note {
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 20px;
+  font-size: 14px;
+}
+.rename-fields textarea { resize: vertical; line-height: 1.65; }
+.rename-check { display: flex; align-items: center; }
+#batchRenameView input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.rename-note { background: #f8fbfb; }
+.rename-preview { min-height: min(520px, 58vh); }
+#renameEmpty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 340px;
+}
+#renameTable { overflow: auto; max-height: max(320px, calc(100vh - 310px)); }
+#renameTable table {
+  width: 100%;
+  min-width: 595px;
+  table-layout: fixed;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+}
+#renameTable :is(th, td) { padding: 10px 12px; border-top: 1px solid #e8eef0; overflow-wrap: anywhere; }
+#renameTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f0f5f6;
+  color: var(--muted);
+  font-size: 13px;
+}
+#renameTable th:first-child, #renameTable td:first-child { width: 44px; padding-left: 20px; }
+#renameTable th:nth-child(2) { width: 76px; }
+#renameTable th:last-child { width: 114px; }
+#renameTable td:nth-child(3) { color: #485b64; }
+#renameTable td { line-height: 1.5; }
+#renameTable td:last-child { font-size: 13px; }
+#renameTable img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  object-fit: contain;
+}
+#renameTable small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+#renameTable tr:hover { background: #f7fbfb; }
+#renameTable tr[data-state=idle] { color: var(--muted); }
+#renameTable tr[data-state=change] td:nth-last-child(-n+2) { color: var(--primary-strong); font-weight: 650; }
+#renameTable tr[data-state=error] { background: #fff3f1; }
+#renameTable tr[data-state=error] td:nth-last-child(-n+2),
+#batchRenameView #renameSummary.has-error { color: var(--danger); font-weight: 650; }
+#renamePager { justify-content: center; padding: 8px; border-top: 1px solid var(--line); }
+@media (max-width: 960px) {
+  .rename-layout { grid-template-columns: minmax(0, 1fr); }
+  .rename-modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rename-heading, .rename-preview > header { flex-wrap: wrap; }
+}

@@ -187,11 +187,16 @@ try {
   await page.evaluate(() => {
     // Export the valid PNG and check the filename passed through the desktop dialog.
     assets = assets.filter(asset => asset.file.name.endsWith(".png"));
-    assets[0].finalBaseName = "BrowserVerified";
     assets[0].customProjectName = "BrowserProject";
     els.exportModeSelect.value = "folder";
     renderAssetList();
   });
+  await page.locator("#openBatchRename").click();
+  assert.equal(await page.locator(".rename-layout").evaluate(node => getComputedStyle(node).display), "grid");
+  await page.locator('#renameRules [data-mode="list"]').click();
+  await page.locator('#renameRules [name="names"]').fill("BrowserVerified");
+  await page.locator("#renameApply").click();
+  assert.equal(await page.evaluate(() => assets[0].finalBaseName), "BrowserVerified");
   await page.locator("#exportMenu summary").click();
   await page.locator("#exportFiles").click();
   await page.getByRole("status").filter({ hasText: /已导出/ }).waitFor();
