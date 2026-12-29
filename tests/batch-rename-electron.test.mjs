@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { _electron as electron } from "playwright-core";
+import { _electron as electron } from "playwright";
 import sharp from "sharp";
 
 test("批量改名支持导入、选区预览、重名拦截、撤销与持久化", { timeout: 90000 }, async () => {
@@ -10,7 +10,7 @@ test("批量改名支持导入、选区预览、重名拦截、撤销与持久�
   fs.mkdirSync(path.join(root, ".local/tmp"), { recursive: true });
   const dir = fs.mkdtempSync(path.join(root, ".local/tmp/batch-rename-"));
   const app = await electron.launch({
-    executablePath: path.join(root, "node_modules/electron/dist/electron.exe"), args: [root], cwd: root,
+    args: [path.join(root, "desktop/main/index.mjs")], cwd: root,
     env: { ...process.env, NGR_E2E_USER_DATA: path.join(dir, "profile"), ELECTRON_ENABLE_LOGGING: "0" },
   });
   try {
