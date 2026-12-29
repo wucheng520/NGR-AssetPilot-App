@@ -35,6 +35,9 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), option.click()]);
       assert.equal(await chooser.element().getAttribute("id"), input);
       await chooser.setFiles(selection);
+      // 首批图片显示后还会刷新记录栏，等进度文字消失再测量其中的按钮。
+      await uploadPrompt.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => !document.querySelector("#fileCount").textContent.includes("正在载入"));
     };
     await page.screenshot({ path: path.join(evidence, "naming-upload-empty.png") });
     const toolbarLayout = await page.evaluate(() => {
@@ -71,7 +74,6 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     const files = Array.from({ length: 24 }, (_, i) => ({ name: `image-${String(i).padStart(2, "0")}.png`, mimeType: "image/png", buffer }));
     await chooseUpload("选择图片", "singleInput", files);
     await page.waitForFunction(() => document.querySelectorAll("#assetList .asset-item").length === 24);
-    await uploadPrompt.waitFor({ state: "hidden" });
     await page.screenshot({ path: path.join(evidence, "naming-upload-filled.png") });
     const namingRows = page.locator("#assetList .asset-item");
     const compactHeaderLayout = await page.evaluate(() => {
@@ -163,7 +165,6 @@ test("长列表可在底部勾选删除，记录热区与开机启动系统接�
     fs.mkdirSync(folder);
     fs.writeFileSync(path.join(folder, "folder-test.png"), buffer);
     await chooseUpload("选择文件夹", "folderInput", folder);
-    await uploadPrompt.waitFor({ state: "hidden" });
     assert.equal(await page.evaluate(() => assets[0].file.name), "folder-test.png");
     const deleteButton = page.locator(".session-delete").first();
     const box = await deleteButton.boundingBox();
