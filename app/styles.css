@@ -1021,16 +1021,22 @@ h2 {
   font-size: 14px;
 }
 
-.translation-usage {
+.naming-title-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  align-self: center;
-  gap: 8px;
+  gap: 4px 14px;
+}
+
+.translation-usage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
   font-size: 13px;
+  white-space: nowrap;
 }
-.translation-usage strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.translation-usage b { color: var(--primary-strong); font-variant-numeric: tabular-nums; }
 .translation-usage button {
   width: 23px;
   height: 23px;
@@ -1047,7 +1053,9 @@ h2 {
   position-anchor: --translation-usage-tip;
   inset: calc(anchor(bottom) + 8px) auto auto auto;
   justify-self: anchor-center;
-  max-width: calc(100vw - 24px);
+  max-width: min(360px, calc(100vw - 24px));
+  white-space: normal;
+  line-height: 1.6;
   margin: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
@@ -4862,6 +4870,8 @@ button:disabled {
 }
 
 #homeView > #workEntry strong { font-size: 32px; }
+#workEntry .naming-title-row { margin-bottom: 6px; }
+#workEntry .translation-usage { font-size: 14px; }
 
 .home-entry-icon {
   flex: none;

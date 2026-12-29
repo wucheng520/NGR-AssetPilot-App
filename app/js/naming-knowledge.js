@@ -384,6 +384,7 @@ async function requestBaiduTranslate(query, from, to) {
       { q: query, from, to },
       { timeoutMs: 30000 },
     );
+    if (providerId === "baidu-cfc") translationUsage.recordResponse();
     let data = null;
     try {
       data = await response.json();

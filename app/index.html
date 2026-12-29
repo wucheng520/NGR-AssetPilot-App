@@ -63,7 +63,13 @@
           </div>
           <button class="entry-button primary" id="workEntry" type="button">
             <svg class="home-entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M13 3v5h5m-5-5 5 5v3M8 11h5m-5 4h3m3 6 1-4 5-5 2 2-5 5z"/></svg>
-            <span class="home-entry-copy"><strong>开始命名</strong><small>以前平均 15 秒/张，100 张需 25 分钟。现在每秒 3 张，效率提升 4400%。</small></span>
+            <span class="home-entry-copy">
+              <span class="naming-title-row">
+                <strong>开始命名</strong>
+                <span class="translation-usage">累计调用 <b data-translation-count>—</b></span>
+              </span>
+              <small>以前平均 15 秒/张，100 张需 25 分钟。现在每秒 3 张，效率提升 4400%。</small>
+            </span>
           </button>
           <button class="entry-button" id="detectEntry" type="button">
             <svg class="home-entry-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m4-3 3 3 5-6"/></svg>
@@ -931,15 +937,15 @@
         <section class="view work-view" id="workView">
           <div class="work-toolbar">
             <div>
-              <h2>开始命名</h2>
-              <p id="activeRuleText">当前规则：T_UI_工程名_</p>
-            </div>
-            <div class="translation-usage">
-              <span>本月云函数调用 <strong>1,027 次</strong></span>
-              <button type="button" aria-label="翻译用量统计说明" popovertarget="translationUsageTip">!</button>
-              <div id="translationUsageTip" popover>
-                后台快照，截至 2026 年 11 月 25 日，非实时数据。云函数调用含健康检查及失败请求。
+              <div class="naming-title-row">
+                <h2>开始命名</h2>
+                <div class="translation-usage">
+                  <span>累计调用 <b data-translation-count>—</b></span>
+                  <button type="button" aria-label="翻译用量统计说明" popovertarget="translationUsageTip">!</button>
+                  <div id="translationUsageTip" popover></div>
+                </div>
               </div>
+              <p id="activeRuleText">当前规则：T_UI_工程名_</p>
             </div>
             <div class="toolbar-actions">
               <label class="work-scheme-control">
@@ -1955,6 +1961,7 @@
     <script src="js/ai-workflow.js?v=V3.0.40"></script>
     <script src="js/assets-detection.js?v=V3.0.40"></script>
     <script src="js/rendering.js?v=V3.0.40"></script>
+    <script src="js/translation-usage.js?v=V3.0.40"></script>
     <script src="js/naming-knowledge.js?v=V3.0.40"></script>
     <script src="js/lexicon-data.js?v=V3.0.40"></script>
     <script src="js/export-template-storage.js?v=V3.0.40"></script>
