@@ -157,7 +157,7 @@ function renderAssetList() {
     recommendationLabel.textContent = "AI 推荐命名";
     const recommendationButtons = document.createElement("div");
     recommendationButtons.className = "recommendations compact";
-    const recommendations = asset.recommendations.length ? asset.recommendations : makeRecommendations(asset);
+    const recommendations = getAssetRecommendations(asset);
     recommendations.forEach((name) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -452,7 +452,7 @@ function createAlbumNamingEditor(asset, outputNode) {
   recommendationTitle.textContent = "AI 推荐命名";
   const recommendationButtons = document.createElement("div");
   recommendationButtons.className = "recommendations compact";
-  (asset.recommendations.length ? asset.recommendations : makeRecommendations(asset)).forEach((name) => {
+  getAssetRecommendations(asset).forEach((name) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "recommendation";

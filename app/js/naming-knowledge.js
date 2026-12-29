@@ -1,6 +1,10 @@
 /* NGR AssetPilot V2.26 module: naming-knowledge.js */
 let meaningQueue = [];
 let meaningQueueActive = 0;
+const namingAlternatives = new Map([
+  ["button", "Btn"], ["number", "Num"], ["text", "Txt"],
+  ["tips", "Hint"], ["item", "Prop"], ["normal", "Default"],
+]);
 
 function makeRecommendations(asset, cachedKnowledge, translatedOverride = "") {
   const source = normalizeSourceName(asset.originalBase);
@@ -16,7 +20,42 @@ function makeRecommendations(asset, cachedKnowledge, translatedOverride = "") {
     compactParts([kind, pickTerm(knowledge.stateTerms, "Normal", tags.includes("Normal") ? "Normal" : "常态")]),
     ...mapped.direct,
   ];
-  return [...new Set(candidates.map(removeProjectTermsFromName).map(formatNamingName).filter((name) => name && !containsChinese(name)))].slice(0, 5);
+  const names = [...new Set(candidates.map(removeProjectTermsFromName).map(formatNamingName).filter((name) => name && !containsChinese(name)))];
+  return expandNamingRecommendations(source, names, knowledge);
+}
+
+function getAssetRecommendations(asset) {
+  if (!asset.recommendations.length) return makeRecommendations(asset);
+  // 补全旧记录时只扩展显示列表，保留用户选定的名称和已保存的候选顺序。
+  if (asset.recommendations.length >= MAX_NAMING_RECOMMENDATIONS) return asset.recommendations.slice(0, MAX_NAMING_RECOMMENDATIONS);
+  return expandNamingRecommendations(normalizeSourceName(asset.originalBase), asset.recommendations, parseKnowledge());
+}
+
+function expandNamingRecommendations(source, names, knowledge) {
+  if (!names.length || names.length >= MAX_NAMING_RECOMMENDATIONS) return names.slice(0, MAX_NAMING_RECOMMENDATIONS);
+  const sequence = names[0].match(/_(\d{2,4})$/)?.[1];
+  const suffix = sequence && names.every((name) => name.endsWith("_" + sequence)) ? "_" + sequence : "";
+  const primary = suffix ? removeTrailingSequence(names[0]) : names[0];
+  // 保留云翻译原文，同时用切图术语拼出短名称，不再请求一次翻译。
+  const local = translateTextByDictionary(source, { allowPinyin: false })
+    .replace(/道具/g, "_Item_").replace(/按住/g, "_Hold_").replace(/圈/g, "_Circle_")
+    .replace(/\[空\]|【空】/g, "_Empty_").replace(/\[满\]|【满】/g, "_Full_");
+  const semantic = formatNamingName(removeProjectTermsFromName(local.replace(/[^A-Za-z0-9_]+/g, "_")));
+  const base = semantic && !containsChinese(local) ? semantic : primary;
+  const alternate = base.split("_").map((part) => namingAlternatives.get(part.toLowerCase()) || part).join("_");
+  const variants = [base, alternate];
+  const hasState = matchTokenTerm(base, knowledge.stateTerms) || /(?:^|_)(Empty|Full|\d+)$/i.test(base);
+  if (/_Normal$/i.test(base)) variants.push(base.replace(/_Normal$/i, "_Nml"));
+  if (!hasState) {
+    if (base.includes("_") || !sameTerm(alternate, base)) variants.push(appendPart(alternate, "Normal"));
+    variants.push(appendPart(base, "Default"), appendPart(base, "Nml"));
+  }
+  // 每次只按首选生成同样的两个备选，重复渲染不会继续增加。
+  const extra = uniqueCleanTerms(variants)
+    .filter((name) => /^[A-Za-z0-9_]+$/.test(name) && /[a-z]/i.test(name) && !sameTerm(name, primary))
+    .slice(0, 2)
+    .map((name) => suffix ? appendPart(removeTrailingSequence(name), sequence) : name);
+  return [...new Set([...names, ...extra])].slice(0, MAX_NAMING_RECOMMENDATIONS);
 }
 
 async function makeRecommendationsWithTranslation(asset, cachedKnowledge, options = {}) {
@@ -597,6 +636,17 @@ function buildChineseMeaningDictionary() {
     ...dictionary,
     bg: dictionary.bg || "背景",
     button: dictionary.button || "按钮",
+    btn: dictionary.btn || "按钮",
+    num: dictionary.num || "数字",
+    txt: dictionary.txt || "文本",
+    circle: dictionary.circle || "圆圈",
+    hold: dictionary.hold || "按住",
+    hint: dictionary.hint || "提示",
+    prop: dictionary.prop || "道具",
+    default: dictionary.default || "默认",
+    nml: dictionary.nml || "常态",
+    empty: dictionary.empty || "空",
+    full: dictionary.full || "满",
     icon: dictionary.icon || "图标",
     line: dictionary.line || "线条",
     frame: dictionary.frame || "边框",

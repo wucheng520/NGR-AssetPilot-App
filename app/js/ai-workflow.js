@@ -1,4 +1,5 @@
 /* NGR AssetPilot V2.25 module: ai-workflow.js */
+const MAX_NAMING_RECOMMENDATIONS = 7;
 const TRANSLATION_NAMING_MODES = Object.freeze({
   "translate:local": { provider: "local", label: "内置离线 AI 翻译" },
   "translate:cfc": { provider: "cfc", label: "NGR 云翻译" },
@@ -494,7 +495,7 @@ function buildAiTestPayload() {
 
 function buildAiPrompt(asset, localRecommendations) {
   return [
-    "你是 UI 切图命名助手。请根据切图图片、参考效果图、原始文件名和团队命名知识库，生成 2 到 5 个英文语义名称。",
+    `你是 UI 切图命名助手。请根据切图图片、参考效果图、原始文件名和团队命名知识库，生成 4 到 ${MAX_NAMING_RECOMMENDATIONS} 个不同的英文语义名称，最推荐的排在第一位。`,
     "只返回 JSON，格式为：{\"names\":[\"Login_Button_Hover\",\"Home_BG\"]}。",
     "不要包含固定前缀、工程名、文件扩展名。名称只允许英文字母、数字和下划线，使用 Pascal/Title 英文词组并以下划线连接。",
     "禁止把图片分辨率或尺寸写进命名，例如 292x292、256X128、1024_512、w292_h292 都不能出现。",
@@ -543,7 +544,7 @@ function normalizeAiNames(names, fallback) {
     .map((name) => formatNamingName(name))
     .filter(Boolean)
     .filter((name) => /^[A-Za-z0-9_]+$/.test(name));
-  return [...new Set(normalized)].slice(0, 5).length ? [...new Set(normalized)].slice(0, 5) : fallback;
+  return [...new Set(normalized.length ? normalized : fallback)].slice(0, MAX_NAMING_RECOMMENDATIONS);
 }
 
 function applySemanticSequenceNumbers(targetAssets) {

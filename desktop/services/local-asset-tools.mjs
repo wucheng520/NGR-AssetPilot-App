@@ -15,6 +15,7 @@ import {
 const MAX_SOURCES = 20;
 const MAX_JOBS = 30;
 const MAX_JOB_FILES = 200;
+const MAX_NAMING_RECOMMENDATIONS = 7;
 const MAX_PAGE_SIZE = 200;
 const SOURCE_TTL_MS = 8 * 60 * 60 * 1000;
 const FINISHED_JOB_TTL_MS = 60 * 60 * 1000;
@@ -97,8 +98,8 @@ function rendererResult(type, file, result) {
     return {
       relativePath: file.relativePath,
       status: result.status,
-      recommendations: safeList(result.recommendations).slice(0, 5),
-      baseNames: safeList(result.baseNames).slice(0, 5),
+      recommendations: safeList(result.recommendations).slice(0, MAX_NAMING_RECOMMENDATIONS),
+      baseNames: safeList(result.baseNames).slice(0, MAX_NAMING_RECOMMENDATIONS),
       proposedName: requireExportFilename(result.proposedName, file.name),
       projectFolder: requireExportComponent(result.projectFolder),
       ...(result.message ? { message: safeText(result.message) } : {}),

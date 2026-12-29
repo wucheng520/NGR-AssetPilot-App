@@ -518,7 +518,7 @@ async function applyTranslatorNameToSelectedAsset() {
   asset.finalBaseName = formatNamingName(translated);
   if (!asset.recommendations.some((name) => name.toLowerCase() === asset.finalBaseName.toLowerCase())) {
     asset.recommendations.unshift(asset.finalBaseName);
-    asset.recommendations = [...new Set(asset.recommendations)].slice(0, 5);
+    asset.recommendations = [...new Set(asset.recommendations)].slice(0, MAX_NAMING_RECOMMENDATIONS);
   }
   selectedId = asset.id;
   saveCurrentNamingSession();
